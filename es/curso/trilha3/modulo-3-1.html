@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="es">
+<head>
+<link rel="icon" href="/capa/favicon.ico" type="image/x-icon">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="vibe-coding" name="arckhe-course"/>
+<!-- ANTI-FOUC: script BLOQUEANTE, SEPARADO, PRIMEIRO no <head>
+<link rel="icon" href="/capa/favicon.ico" type="image/x-icon">, antes do Tailwind e do learn.css. -->
+<script>
+  (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'arckhe-dark', font: 'inter', fontScale: 100, lineWidth: 68, leading: 1.7, accent: 'emerald' };
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      var p = clone(DEF);
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
+        } else {
+          var legacy = localStorage.getItem('theme');
+          if (legacy === 'light') p.theme = 'claro';
+          else if (legacy === 'dark') p.theme = 'arckhe-dark';
+        }
+      } catch (e) { p = clone(DEF); }
+
+      var THEMES = {
+        'arckhe-dark': { dark: true,  attr: null,        cs: 'dark'  },
+        'claro':      { dark: false, attr: null,        cs: 'light' },
+        'sepia':      { dark: false, attr: 'sepia',     cs: 'light' },
+        'foco':       { dark: null,  attr: 'foco',      cs: null    },
+        'contraste':  { dark: true,  attr: 'contraste', cs: 'dark'  }
+      };
+      var t = THEMES[p.theme] || THEMES['arckhe-dark'];
+
+      if (t.dark === true) html.classList.add('dark');
+      else if (t.dark === false) html.classList.remove('dark');
+
+      if (t.attr) html.setAttribute('data-theme', t.attr);
+      else html.removeAttribute('data-theme');
+
+      html.style.colorScheme = (t.cs ? t.cs : (html.classList.contains('dark') ? 'dark' : 'light'));
+
+      html.setAttribute('data-font', p.font || 'inter');
+      html.setAttribute('data-accent', p.accent || 'emerald');
+
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--arckhe-font-scale', (scale / 100).toString());
+      s.setProperty('font-size', scale + '%');
+      s.setProperty('--measure', (+p.lineWidth || 68) + 'ch');
+      s.setProperty('--lh-body', (+p.leading || 1.7).toString());
+      var fam = p.font === 'system'
+        ? 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
+        : (p.font === 'leitura'
+          ? '"Atkinson Hyperlegible", "Inter", system-ui, sans-serif'
+          : '"Inter", system-ui, sans-serif');
+      s.setProperty('--font-body', fam);
+
+      var ACC = {
+        emerald: [152, 76, 45], blue: [217, 91, 60], purple: [258, 90, 66],
+        amber: [38, 92, 50], teal: [174, 72, 41], rose: [350, 89, 60]
+      };
+      var a = ACC[p.accent] || ACC.emerald;
+      s.setProperty('--accent-h', a[0] + '');
+      s.setProperty('--accent-s', a[1] + '%');
+      s.setProperty('--accent-l', a[2] + '%');
+      s.setProperty('--accent', 'hsl(' + a[0] + ' ' + a[1] + '% ' + a[2] + '%)');
+    } catch (err) {
+      try { document.documentElement.classList.add('dark'); document.documentElement.style.colorScheme = 'dark'; } catch (e) {}
+    }
+  })();
+  </script>
+<title>Módulo 3.1 · De lo local a lo siempre activo: GitHub y Trigger.dev | Vibe Coding</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: '#6C67BD',
+            dark: { 900: '#111827', 800: '#1f2937', 700: '#374151', 600: '#4b5563' }
+          }
+        }
+      }
+    }
+  </script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<!-- Manifesto do curso (OBRIGATORIO, identico em TODA pagina) -->
+<script data-arckhe-manifest="" type="application/json">
+  {
+    "course": "vibe-coding",
+    "tracks": [
+      { "n": "1", "title": "Fundamentos & Primeiro Workflow", "modules": [
+        { "id": "1-1", "title": "Fundamentos & Ambiente", "topics": 6, "href": "curso/trilha1/modulo-1-1.html" },
+        { "id": "1-2", "title": "O Ciclo Completo: Plan, Build, Troubleshoot, Optimize", "topics": 8, "href": "curso/trilha1/modulo-1-2.html" },
+        { "id": "1-3", "title": "De Funciona a Funciona Bem: Enhancement", "topics": 8, "href": "curso/trilha1/modulo-1-3.html" }
+      ]},
+      { "n": "2", "title": "Domínio do Agente de Código", "modules": [
+        { "id": "2-1", "title": "Workflows Agênticos & o Framework WAT", "topics": 9, "href": "curso/trilha2/modulo-2-1.html" },
+        { "id": "2-2", "title": "Estendendo o Agente: MCP & Pesquisa", "topics": 7, "href": "curso/trilha2/modulo-2-2.html" },
+        { "id": "2-3", "title": "Skills, Geração de Artefatos & Tokens", "topics": 9, "href": "curso/trilha2/modulo-2-3.html" }
+      ]},
+      { "n": "3", "title": "Hospedagem & Deploy", "modules": [
+        { "id": "3-1", "title": "Do Local ao Sempre-Ligado: GitHub & Trigger.dev", "topics": 8, "href": "curso/trilha3/modulo-3-1.html" },
+        { "id": "3-2", "title": "Agentes em Produção: Agendados & Webhooks", "topics": 8, "href": "curso/trilha3/modulo-3-2.html" }
+      ]},
+      { "n": "4", "title": "Construindo Frontends & Apps", "modules": [
+        { "id": "4-1", "title": "Modelo Mental & Primeiro App", "topics": 8, "href": "curso/trilha4/modulo-4-1.html" },
+        { "id": "4-2", "title": "Produção Real: Auth, Segurança, Pagamentos & Integração", "topics": 9, "href": "curso/trilha4/modulo-4-2.html" }
+      ]}
+    ]
+  }
+  </script>
+<link href="../../../assets/learn.css" rel="stylesheet"/>
+<style>
+    body { font-family: 'Inter', sans-serif; }
+    .dark body { background-color: #111827; }
+    .topic-explanation { display: none; }
+    .topic-explanation.active { display: block; }
+    [id] { scroll-margin-top: 5rem; }
+    html:not(.dark) svg[role="img"] { filter: saturate(0.82) brightness(0.96); }
+
+    /* Light mode - base */
+    html:not(.dark) body { background-color: #f8fafc; }
+    html:not(.dark) .bg-dark-900 { background-color: #ffffff; }
+    html:not(.dark) .bg-dark-800 { background-color: #f9fafb; }
+    html:not(.dark) .bg-dark-700 { background-color: #f3f4f6; }
+    html:not(.dark) .bg-dark-600 { background-color: #e5e7eb; }
+    html:not(.dark) .text-neutral-100 { color: #111827; }
+    html:not(.dark) .text-neutral-300 { color: #4b5563; }
+    html:not(.dark) .text-neutral-400 { color: #6b7280; }
+    html:not(.dark) .text-neutral-500 { color: #9ca3af; }
+    html:not(.dark) .border-dark-600 { border-color: #d1d5db; }
+    html:not(.dark) .border-dark-700 { border-color: #e5e7eb; }
+
+    /* Light mode - acento (purple) + cores das outras trilhas no nav */
+    html:not(.dark) .text-purple-400 { color: #7c3aed; }
+    html:not(.dark) .bg-purple-500\/20 { background-color: rgba(124, 58, 237, 0.12); }
+    html:not(.dark) .bg-purple-500\/10 { background-color: rgba(124, 58, 237, 0.08); }
+    html:not(.dark) .border-purple-500\/30 { border-color: rgba(124, 58, 237, 0.25); }
+    html:not(.dark) .hover\:bg-purple-500\/30:hover { background-color: rgba(124, 58, 237, 0.18); }
+    html:not(.dark) .hover\:bg-purple-500\/10:hover { background-color: rgba(124, 58, 237, 0.08); }
+    html:not(.dark) .hover\:text-purple-400:hover { color: #7c3aed; }
+    html:not(.dark) .text-purple-300 { color: #6d28d9; }
+    html:not(.dark) .bg-purple-900\/20 { background-color: rgba(124, 58, 237, 0.08); }
+    html:not(.dark) .hover\:text-emerald-400:hover { color: #059669; }
+    html:not(.dark) .hover\:bg-emerald-500\/10:hover { background-color: rgba(5, 150, 105, 0.08); }
+    html:not(.dark) .hover\:text-blue-400:hover { color: #2563eb; }
+    html:not(.dark) .hover\:bg-blue-500\/10:hover { background-color: rgba(37, 99, 235, 0.08); }
+    html:not(.dark) .text-blue-400 { color: #2563eb; }
+    html:not(.dark) .bg-blue-500\/20 { background-color: rgba(37, 99, 235, 0.12); }
+    html:not(.dark) .bg-blue-900\/20 { background-color: rgba(37, 99, 235, 0.08); }
+    html:not(.dark) .border-blue-500\/30 { border-color: rgba(37, 99, 235, 0.25); }
+    html:not(.dark) .hover\:text-amber-400:hover { color: #6C67BD; }
+    html:not(.dark) .hover\:bg-amber-500\/10:hover { background-color: rgba(217, 119, 6, 0.08); }
+    html:not(.dark) .text-emerald-400 { color: #059669; }
+    html:not(.dark) .bg-emerald-900\/20 { background-color: rgba(5, 150, 105, 0.08); }
+    html:not(.dark) .border-emerald-500\/30 { border-color: rgba(5, 150, 105, 0.25); }
+    html:not(.dark) .text-red-400 { color: #dc2626; }
+    html:not(.dark) .bg-red-900\/20 { background-color: rgba(220, 38, 38, 0.07); }
+    html:not(.dark) .border-red-500\/30 { border-color: rgba(220, 38, 38, 0.25); }
+
+    /* Light mode - remove gradientes + cores especiais */
+    html:not(.dark) [class*="bg-gradient-to"] { background-image: none !important; }
+    html:not(.dark) .text-primary { color: #6C67BD; }
+    html:not(.dark) .bg-primary\/10 { background-color: rgba(108, 103, 189, 0.12); }
+    html:not(.dark) .border-primary\/40 { border-color: rgba(108, 103, 189, 0.35); }
+    html:not(.dark) .border-primary\/30 { border-color: rgba(108, 103, 189, 0.35); }
+    html:not(.dark) .text-sky-400 { color: #697B93; }
+    html:not(.dark) .text-yellow-400 { color: #6C67BD; }
+    html:not(.dark) .hover\:text-sky-300:hover { color: #697B93; }
+    html:not(.dark) .hover\:text-yellow-300:hover { color: #6C67BD; }
+    html:not(.dark) .bg-dark-900\/95 { background-color: rgba(255, 255, 255, 0.95); }
+
+    /* Dark mode - bordas suavizadas */
+    .dark .border-dark-600 { border-color: #374151; }
+    .dark .divide-dark-600 > :not([hidden]) ~ :not([hidden]) { border-color: #374151; }
+
+    /* TOC scrollspy active link */
+    .arckhe-toc-link.is-active, [data-arckhe-toc] a.is-active { color: #c084fc; font-weight: 600; }
+    html:not(.dark) [data-arckhe-toc] a.is-active { color: #7c3aed; }
+
+    @keyframes wf-pulse { 0%,100% { opacity:.55 } 50% { opacity:1 } }
+    @media (prefers-reduced-motion: no-preference) {
+      .wf-a { animation: wf-pulse 2.6s ease-in-out infinite; }
+      .wf-a:nth-child(2){animation-delay:.25s} .wf-a:nth-child(3){animation-delay:.5s}
+      .wf-a:nth-child(4){animation-delay:.75s} .wf-a:nth-child(5){animation-delay:1s}
+    }
+  </style>
+<link href="https://linnoff88-dev.github.io/arckhe-vibe-coding/curso/trilha3/modulo-3-1.html" hreflang="pt-BR" rel="alternate"/><link href="https://linnoff88-dev.github.io/arckhe-vibe-coding/en/curso/trilha3/modulo-3-1.html" hreflang="en" rel="alternate"/><link href="https://linnoff88-dev.github.io/arckhe-vibe-coding/es/curso/trilha3/modulo-3-1.html" hreflang="es" rel="alternate"/></head>
+<body class="bg-dark-900 text-neutral-100 min-h-screen"><div class="arckhe-lang" style="position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;gap:2px;padding:4px;border-radius:10px;background:rgba(12,12,16,.82);border:1px solid rgba(226,162,59,.45);font:600 12px/1 Sora,Inter,system-ui,sans-serif;backdrop-filter:blur(8px)" translate="no"><a href="../../../curso/trilha3/modulo-3-1.html" hreflang="pt-BR" style="padding:6px 8px;border-radius:7px;text-decoration:none;color:#e8e6e0">PT</a><a href="../../../en/curso/trilha3/modulo-3-1.html" hreflang="en" style="padding:6px 8px;border-radius:7px;text-decoration:none;color:#e8e6e0">EN</a><a href="modulo-3-1.html" hreflang="es" style="padding:6px 8px;border-radius:7px;text-decoration:none;color:#0a0a14;background:#6C67BD">ES</a></div>
+<a class="skip sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[60] focus:px-4 focus:py-2 focus:bg-purple-600 focus:text-white focus:rounded-lg" href="#conteudo">Saltar al contenido</a>
+<!-- NAVIGATION (T3 ativa) -->
+<nav class="sticky top-0 z-50 bg-dark-900/95 backdrop-blur-sm border-b border-dark-600">
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="flex justify-between items-center h-14">
+<div class="flex items-center space-x-4">
+<a class="flex items-center space-x-2 text-yellow-400 hover:text-yellow-300" href="../../index.html">
+<span class="text-2xl">⚡</span>
+<span class="font-bold text-lg hidden sm:inline">Vibe Coding</span>
+</a>
+<span class="text-neutral-600">|</span>
+<a class="text-sky-400 hover:text-sky-300 text-sm font-medium" href="https://linnoff88-dev.github.io/arckhe-vibe-coding" target="_blank">ARCKHÉ AI</a>
+</div>
+<div class="flex items-center space-x-1 sm:space-x-2">
+<a class="px-3 py-1.5 rounded-lg text-sm font-semibold text-neutral-400 hover:text-emerald-400 hover:bg-emerald-500/10 transition-colors" href="../trilha1/index.html">
+<span class="sm:hidden">T1</span><span class="hidden sm:inline">Fundamentos</span>
+</a>
+<a class="px-3 py-1.5 rounded-lg text-sm font-semibold text-neutral-400 hover:text-blue-400 hover:bg-blue-500/10 transition-colors" href="../trilha2/index.html">
+<span class="sm:hidden">T2</span><span class="hidden sm:inline">Dominio</span>
+</a>
+<a class="px-3 py-1.5 rounded-lg text-sm font-semibold text-purple-400 bg-purple-500/10" href="index.html">
+<span class="sm:hidden">T3</span><span class="hidden sm:inline">Deploy</span>
+</a>
+<a class="px-3 py-1.5 rounded-lg text-sm font-semibold text-neutral-400 hover:text-amber-400 hover:bg-amber-500/10 transition-colors" href="../trilha4/index.html">
+<span class="sm:hidden">T4</span><span class="hidden sm:inline">Apps</span>
+</a>
+<button class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-neutral-300 hover:text-neutral-100 hover:bg-dark-700 transition-colors ml-1" data-arckhe-journey-open="" type="button">
+<span aria-hidden="true">◷</span><span>Mi recorrido</span>
+<span class="arckhe-journey-badge hidden" data-count="0" data-arckhe-journey-badge=""></span>
+</button>
+<button aria-label="Alternar entre tema claro y oscuro" class="p-2 rounded-lg bg-dark-700 hover:bg-dark-600 transition-colors ml-1" id="theme-toggle">
+<svg class="hidden w-5 h-5 text-neutral-300" fill="currentColor" id="theme-toggle-dark-icon" viewbox="0 0 20 20">
+<path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
+</svg>
+<svg class="hidden w-5 h-5 text-neutral-300" fill="currentColor" id="theme-toggle-light-icon" viewbox="0 0 20 20">
+<path clip-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd"></path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+</nav>
+<!-- BREADCRUMB -->
+<nav aria-label="Ruta de navegación" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+<div class="flex items-center space-x-2 text-sm text-neutral-400">
+<a class="hover:text-purple-400" href="../../index.html">Inicio</a>
+<span>/</span>
+<a class="hover:text-purple-400" href="index.html">Ruta 3</a>
+<span>/</span>
+<span class="text-purple-400">Módulo 3.1</span>
+</div>
+</nav>
+<!-- HEADER DO MÓDULO -->
+<header class="bg-gradient-to-br from-purple-900/30 via-dark-800 to-dark-800 py-12 border-b border-dark-600">
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+<span class="inline-block px-3 py-1 bg-purple-500/20 text-purple-400 text-xs font-semibold rounded-full mb-4">MÓDULO 3.1</span>
+<h3 class="text-2xl font-bold mb-4">🛰️ De local a siempre conectado: GitHub &amp; Trigger.dev</h3>
+<p class="text-lg text-neutral-400 max-w-3xl">La infraestructura para automatizaciones que se ejecutan sin supervisión. Entiendes las automatizaciones alojadas y el "agentic gap", lees el patrón cron, usas GitHub como almacenamiento de código con gh CLI y .gitignore, conoces Trigger.dev, inicializas el proyecto con el MCP y administras los secrets en la nube.</p>
+<div class="grid grid-cols-4 gap-4 mt-8 max-w-2xl">
+<div class="bg-dark-800/50 rounded-lg p-3 border border-dark-600">
+<div class="text-xl font-bold text-purple-400">8</div>
+<div class="text-xs text-neutral-400">Temas</div>
+</div>
+<div class="bg-dark-800/50 rounded-lg p-3 border border-dark-600">
+<div class="text-xl font-bold text-purple-400">~55</div>
+<div class="text-xs text-neutral-400">Minutos</div>
+</div>
+<div class="bg-dark-800/50 rounded-lg p-3 border border-dark-600">
+<div class="text-xl font-bold text-purple-400">Inter.</div>
+<div class="text-xs text-neutral-400">Nivel</div>
+</div>
+<div class="bg-dark-800/50 rounded-lg p-3 border border-dark-600">
+<div class="text-xl font-bold text-purple-400">Deploy</div>
+<div class="text-xs text-neutral-400">Tipo</div>
+</div>
+</div>
+<div aria-label="Progreso del módulo 3.1" aria-valuemax="100" aria-valuemin="0" class="mt-6 max-w-2xl" data-arckhe-meter="modulo:3-1" role="progressbar">
+<div class="flex items-center justify-between mb-1 text-sm">
+<span class="text-neutral-400">Progreso del módulo</span>
+<span class="text-purple-400 font-semibold"><span data-arckhe-meter-pct="">0%</span> · <span data-arckhe-meter-frac="">0 de 8</span></span>
+</div>
+<div class="arckhe-bar h-2 rounded-full bg-dark-700 overflow-hidden"><div class="arckhe-bar__fill h-full bg-purple-500 rounded-full" data-arckhe-meter-fill="" style="width:0%"></div></div>
+</div>
+</div>
+</header>
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:grid lg:grid-cols-[1fr_220px] lg:gap-10">
+<main class="min-w-0" id="conteudo">
+<!-- SVG FUTURISTA: a infraestrutura de deploy -->
+<section class="mb-12">
+<p class="text-neutral-300 mb-4 arckhe-prose leading-relaxed">Hasta aquí, la automatización se ejecutaba en tu máquina cuando tú lo indicabas. Para que se ejecute sola en internet, se combinan tres piezas: el código está en el <strong class="text-purple-400">GitHub</strong>, o <strong class="text-purple-400">Trigger.dev</strong> se ejecuta, y el disparador es un <strong class="text-purple-400">agenda (cron)</strong> o un <strong class="text-purple-400">evento (webhook)</strong>. El diagrama muestra cómo se conectan.</p>
+<div class="rounded-2xl border border-purple-500/30 bg-dark-900/40 p-3 sm:p-4 overflow-hidden mb-3">
+<svg aria-label="El código local se envía a GitHub, que hace deploy en Trigger.dev; Trigger.dev ejecuta la tarea activada por cron o webhook, con retries, logs y alertas, y lee los secrets de las variables de entorno de la nube" class="w-full h-auto" role="img" viewbox="0 0 1000 260">
+<defs>
+<lineargradient id="m31-grad" x1="0" x2="1" y1="0" y2="1">
+<stop offset="0" stop-color="#c084fc"></stop><stop offset="1" stop-color="#a855f7"></stop>
+</lineargradient>
+<filter height="180%" id="m31-glow" width="180%" x="-40%" y="-40%">
+<fegaussianblur result="b" stddeviation="1.8"></fegaussianblur><femerge><femergenode in="b"></femergenode><femergenode in="SourceGraphic"></femergenode></femerge>
+</filter>
+<pattern height="32" id="m31-grid" patternunits="userSpaceOnUse" width="32">
+<circle cx="1.3" cy="1.3" fill="#a855f7" opacity="0.12" r="1.3"></circle>
+</pattern>
+<marker id="m31-ah" markerheight="9" markerwidth="9" orient="auto" refx="6.5" refy="4.5"><path d="M0,0 L8,4.5 L0,9 L2.4,4.5 Z" fill="#c084fc"></path></marker>
+<marker id="m31-ahc" markerheight="9" markerwidth="9" orient="auto" refx="6.5" refy="4.5"><path d="M0,0 L8,4.5 L0,9 L2.4,4.5 Z" fill="#697B93"></path></marker>
+</defs>
+<rect fill="url(#m31-grid)" height="260" width="1000" x="0" y="0"></rect>
+<!-- Local -->
+<rect fill="#1a1230" height="64" rx="12" stroke="#a855f7" stroke-width="2" width="150" x="30" y="108"></rect>
+<text fill="#c084fc" font-family="Inter,sans-serif" font-size="14" font-weight="600" text-anchor="middle" x="105" y="138">Editor local</text>
+<text fill="#d8b9ff" font-family="Inter,sans-serif" font-size="11" text-anchor="middle" x="105" y="156">code + .env</text>
+<!-- push → GitHub -->
+<g fill="none" opacity="0.55" stroke="#a855f7" stroke-width="1.8"><path d="M180,140 L296,140" marker-end="url(#m31-ah)"></path></g>
+<text fill="#c084fc" font-family="Inter,sans-serif" font-size="11" text-anchor="middle" x="238" y="130">push</text>
+<rect fill="#1a1230" height="64" rx="12" stroke="#a855f7" stroke-width="2" width="150" x="296" y="108"></rect>
+<text fill="#c084fc" font-family="Inter,sans-serif" font-size="14" font-weight="600" text-anchor="middle" x="371" y="138">GitHub</text>
+<text fill="#d8b9ff" font-family="Inter,sans-serif" font-size="11" text-anchor="middle" x="371" y="156">código en la nube</text>
+<!-- deploy → Trigger.dev (foco) -->
+<g fill="none" opacity="0.6" stroke="#a855f7" stroke-width="2"><path d="M446,140 L560,140" marker-end="url(#m31-ah)"></path></g>
+<text fill="#c084fc" font-family="Inter,sans-serif" font-size="11" text-anchor="middle" x="503" y="130">deploy</text>
+<g filter="url(#m31-glow)"><rect fill="#1a1230" height="84" rx="16" stroke="url(#m31-grad)" stroke-width="2.5" width="220" x="560" y="98"></rect></g>
+<text fill="#c084fc" font-family="Inter,sans-serif" font-size="16" font-weight="600" text-anchor="middle" x="670" y="132">Trigger.dev</text>
+<text fill="#d8b9ff" font-family="Inter,sans-serif" font-size="11" text-anchor="middle" x="670" y="154">sin timeout · reintentos · traces</text>
+<!-- gatilhos em ciano (esquerda do Trigger, vindos de cima/baixo) -->
+<g fill="none" opacity="0.55" stroke="#697B93" stroke-width="1.8">
+<path d="M670,98 L670,64" marker-end="url(#m31-ahc)"></path>
+<path d="M820,140 L786,140" marker-end="url(#m31-ahc)"></path>
+</g>
+<rect fill="#0e1b26" height="40" rx="10" stroke="#697B93" stroke-width="2" width="208" x="566" y="20"></rect>
+<text fill="#bfe6ff" font-family="Inter,sans-serif" font-size="12" font-weight="600" text-anchor="middle" x="670" y="45">Cron · 0 7 * * * (7 h todos los días)</text>
+<rect fill="#0e1b26" height="48" rx="10" stroke="#697B93" stroke-width="2" width="150" x="820" y="116"></rect>
+<text fill="#bfe6ff" font-family="Inter,sans-serif" font-size="12" font-weight="600" text-anchor="middle" x="895" y="138">Webhook</text>
+<text fill="#9ad6ff" font-family="Inter,sans-serif" font-size="10" text-anchor="middle" x="895" y="154">evento → payload</text>
+<!-- secrets / env vars (baixo) -->
+<g fill="none" opacity="0.5" stroke="#a855f7" stroke-dasharray="4 4" stroke-width="1.6"><path d="M670,182 L670,214" marker-end="url(#m31-ah)"></path></g>
+<rect fill="#1a1230" height="40" rx="10" stroke="#a855f7" stroke-width="2" width="260" x="540" y="214"></rect>
+<text fill="#d8b9ff" font-family="Inter,sans-serif" font-size="12" font-weight="600" text-anchor="middle" x="670" y="239">Variables de entorno (secretos inyectados en runtime)</text>
+</svg>
+</div>
+<p class="text-xs text-neutral-500">Diagrama ilustrativo — recreación conceptual de la infraestructura de deploy, no es una captura de pantalla real.</p>
+</section>
+<!-- TÓPICO 1 -->
+<section class="mb-16" data-arckhe-topic="modulo-3-1#topico-1" id="topico-1">
+<div class="flex items-center justify-between gap-4 mb-6 flex-wrap">
+<div class="flex items-center space-x-4">
+<span class="flex items-center justify-center w-12 h-12 rounded-full bg-purple-500/20 text-purple-400 font-bold text-xl">1</span>
+<h2 class="text-2xl font-bold">☁️ Automatizaciones alojadas</h2>
+</div>
+<button aria-pressed="false" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-dark-700 border border-dark-600 text-neutral-300 hover:bg-dark-600 transition-colors text-sm" data-arckhe-doubt-toggle="" type="button">
+<span aria-hidden="true">?</span><span>Tengo una duda</span>
+</button>
+</div>
+<h3 class="text-lg font-semibold text-purple-400 mb-2">Qué es</h3>
+<p class="text-neutral-300 mb-6 leading-relaxed arckhe-prose" data-arckhe-block="m3-1-t1-p1">
+          Una <strong class="text-purple-400">automatización alojada</strong> es un script que se ejecuta por su cuenta en Internet, sin que tengas que abrir nada ni hacer clic en "ejecutar". En vez de que la automatización viva en tu máquina y dependa de que estés presente, pasa a vivir en la nube y se activa sola: por <strong class="text-purple-400">agenda</strong> (cron) o <strong class="text-purple-400">evento</strong> (webhook). Es el paso de "ejecutar cuando yo lo ordeno" a "ejecutar por sí solo".
+        </p>
+<h3 class="text-lg font-semibold text-purple-400 mb-3">Por qué aprender</h3>
+<div class="bg-gradient-to-br from-purple-900/30 to-dark-800 rounded-xl border border-purple-500/30 p-6 mb-6">
+<p class="text-neutral-300 mb-3 arckhe-prose" data-arckhe-block="m3-1-t1-p2">La gran limitación de la automatización activada por una persona es sencilla: solo escala a la velocidad a la que una persona puede presentarse y hacer clic. Si la tarea tiene que ejecutarse cada mañana a las 7h o en el momento en que se envía un formulario, depender de ti es un cuello de botella. Alojarla elimina ese cuello de botella.</p>
+<ul class="space-y-2 text-neutral-300 text-sm">
+<li class="flex items-start space-x-2"><span class="text-purple-400 mt-1">•</span><span><strong>Se ejecuta sin supervisión:</strong> la tarea se realiza incluso mientras duermes o estás de vacaciones.</span></li>
+<li class="flex items-start space-x-2"><span class="text-purple-400 mt-1">•</span><span><strong>Escala de veracidad:</strong> la frecuencia deja de depender de tu disponibilidad.</span></li>
+<li class="flex items-start space-x-2"><span class="text-purple-400 mt-1">•</span><span><strong>Confiabilidad:</strong> con retries y logs, los errores se gestionan y quedan visibles.</span></li>
+</ul>
+</div>
+<h3 class="text-lg font-semibold text-purple-400 mb-3">Conceptos clave</h3>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+<div class="bg-purple-900/20 rounded-xl border border-purple-500/30 p-6">
+<h4 class="font-bold text-purple-400 mb-4">✓ Qué cambia al alojar</h4>
+<ul class="space-y-3 text-neutral-300 text-sm">
+<li class="flex items-start space-x-2"><span class="text-purple-400">✓</span><span>El código sale de la máquina y va a la nube.</span></li>
+<li class="flex items-start space-x-2"><span class="text-purple-400">✓</span><span>El activador pasa a ser una agenda o un evento, no un clic.</span></li>
+<li class="flex items-start space-x-2"><span class="text-purple-400">✓</span><span>Un motor (Trigger.dev) se encarga de la ejecución, los retries y los logs.</span></li>
+</ul>
+</div>
+<div class="bg-red-900/20 rounded-xl border border-red-500/30 p-6">
+<h4 class="font-bold text-red-400 mb-4">✗ Lo que NO es alojar</h4>
+<ul class="space-y-3 text-neutral-300 text-sm">
+<li class="flex items-start space-x-2"><span class="text-red-400">✗</span><span>Deja la computadora encendida con el editor abierto toda la noche.</span></li>
+<li class="flex items-start space-x-2"><span class="text-red-400">✗</span><span>Ejecutar la tarea manualmente «cuando me acuerdo».</span></li>
+<li class="flex items-start space-x-2"><span class="text-red-400">✗</span><span>Depender de ti para hacer clic antes de que pase algo.</span></li>
+</ul>
+</div>
+</div>
+<div class="bg-primary/10 rounded-xl border border-primary/30 p-6 mb-6">
+<h3 class="text-lg font-semibold text-primary mb-2 flex items-center"><span class="mr-2">🎯</span> Consejo práctico</h3>
+<p class="text-neutral-300 text-sm">Dos builds sirven de base para esta ruta: uno <strong>agente de investigación programado</strong> (cron, cada mañana) y un <strong>generador de informes por webhook</strong> (activado por evento). Tenerlos en cuenta ayuda a entender por qué existe cada pieza de infraestructura.</p>
+</div>
+<div class="flex justify-start mt-6">
+<button aria-pressed="false" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-purple-500/20 border border-purple-500/30 text-purple-400 hover:bg-purple-500/30 transition-colors" data-arckhe-read-toggle="" type="button">
+<span aria-hidden="true" class="arckhe-ico-todo">○</span><span aria-hidden="true" class="arckhe-ico-done hidden">●</span>
+<span class="arckhe-label-todo">Marcar como leído</span><span class="arckhe-label-done hidden">Leído</span>
+</button>
+</div>
+</section>
+<!-- TÓPICO 2 -->
+<section class="mb-16" data-arckhe-topic="modulo-3-1#topico-2" id="topico-2">
+<div class="flex items-center justify-between gap-4 mb-6 flex-wrap">
+<div class="flex items-center space-x-4">
+<span class="flex items-center justify-center w-12 h-12 rounded-full bg-purple-500/20 text-purple-400 font-bold text-xl">2</span>
+<h2 class="text-2xl font-bold">🕳️ La «brecha agéntica»</h2>
+</div>
+<button aria-pressed="false" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-dark-700 border border-dark-600 text-neutral-300 hover:bg-dark-600 transition-colors text-sm" data-arckhe-doubt-toggle="" type="button">
+<span aria-hidden="true">?</span><span>Tengo una duda</span>
+</button>
+</div>
+<h3 class="text-lg font-semibold text-purple-400 mb-2">Qué es</h3>
+<p class="text-neutral-300 mb-6 leading-relaxed arckhe-prose" data-arckhe-block="m3-1-t2-p1">
+          En una sesión interactiva, la IA observa cada error, lo diagnostica y lo corrige: el famoso <strong class="text-purple-400">bucle de autocuración</strong>. Cuando la tarea empieza a ejecutarse sola en la nube, este loop desaparece: la IA ya no está ahí observando. El <strong class="text-purple-400">agentic gap</strong> es esa brecha: el sistema se ejecuta, pero no se adapta por sí solo, y tanto la IA como tú pueden pasar por alto un error.
+        </p>
+<h3 class="text-lg font-semibold text-purple-400 mb-3">Por qué aprender</h3>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+<div class="bg-purple-900/20 rounded-xl border border-purple-500/30 p-6">
+<h4 class="font-bold text-purple-400 mb-4">✓ Cómo cerrar la brecha</h4>
+<ul class="space-y-3 text-neutral-300 text-sm">
+<li class="flex items-start space-x-2"><span class="text-purple-400">✓</span><span>Retries automáticos con términos configurables.</span></li>
+<li class="flex items-start space-x-2"><span class="text-purple-400">✓</span><span>Trazas completas de cada paso de la ejecución.</span></li>
+<li class="flex items-start space-x-2"><span class="text-purple-400">✓</span><span>Alertas de fallo (correo electrónico/Slack) y sin timeout.</span></li>
+</ul>
+</div>
+<div class="bg-red-900/20 rounded-xl border border-red-500/30 p-6">
+<h4 class="font-bold text-red-400 mb-4">✗ Lo que deja de existir</h4>
+<ul class="space-y-3 text-neutral-300 text-sm">
+<li class="flex items-start space-x-2"><span class="text-red-400">✗</span><span>La IA lee el error y lo corrige en el momento.</span></li>
+<li class="flex items-start space-x-2"><span class="text-red-400">✗</span><span>Adaptación espontánea a un escenario nuevo.</span></li>
+<li class="flex items-start space-x-2"><span class="text-red-400">✗</span><span>Garantía de que alguien notará el error.</span></li>
+</ul>
+</div>
+</div>
+<h3 class="text-lg font-semibold text-purple-400 mb-3">Conceptos clave</h3>
+<p class="text-neutral-300 mb-4 arckhe-prose" data-arckhe-block="m3-1-t2-p2">Como la IA no se va a autocurar en producción, los builds sin supervisión requieren cuatro cosas desde el primer prompt: entradas fijas, salidas estructuradas y previsibles, manejo de errores integrado y logs en cada paso. Las palabras clave "se ejecuta solo" y "cada mañana" indican a la IA que diseñe para una agenda, sin intervención humana.</p>
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-purple-400 font-semibold text-sm mb-1">Entradas fijas</div><p class="text-xs text-neutral-400">Sin preguntas en medio.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-purple-400 font-semibold text-sm mb-1">Salida estructurada</div><p class="text-xs text-neutral-400">Formato predecible.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-purple-400 font-semibold text-sm mb-1">Error integrado</div><p class="text-xs text-neutral-400">Manejo desde el inicio.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-purple-400 font-semibold text-sm mb-1">Registro por paso</div><p class="text-xs text-neutral-400">Visibilidad total.</p></div>
+</div>
+<div class="flex justify-start mt-6">
+<button aria-pressed="false" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-purple-500/20 border border-purple-500/30 text-purple-400 hover:bg-purple-500/30 transition-colors" data-arckhe-read-toggle="" type="button">
+<span aria-hidden="true" class="arckhe-ico-todo">○</span><span aria-hidden="true" class="arckhe-ico-done hidden">●</span>
+<span class="arckhe-label-todo">Marcar como leído</span><span class="arckhe-label-done hidden">Leído</span>
+</button>
+</div>
+</section>
+<!-- TÓPICO 3 -->
+<section class="mb-16" data-arckhe-topic="modulo-3-1#topico-3" id="topico-3">
+<div class="flex items-center justify-between gap-4 mb-6 flex-wrap">
+<div class="flex items-center space-x-4">
+<span class="flex items-center justify-center w-12 h-12 rounded-full bg-purple-500/20 text-purple-400 font-bold text-xl">3</span>
+<h2 class="text-2xl font-bold">⏰ Cron</h2>
+</div>
+<button aria-pressed="false" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-dark-700 border border-dark-600 text-neutral-300 hover:bg-dark-600 transition-colors text-sm" data-arckhe-doubt-toggle="" type="button">
+<span aria-hidden="true">?</span><span>Tengo una duda</span>
+</button>
+</div>
+<h3 class="text-lg font-semibold text-purple-400 mb-2">Qué es</h3>
+<p class="text-neutral-300 mb-6 leading-relaxed arckhe-prose" data-arckhe-block="m3-1-t3-p1">
+          O <strong class="text-purple-400">cron</strong> es un patrón de temporización de cinco campos que indica <em>cuando</em> una tarea debe activarse. Los campos, en orden, son: minuto, hora, día del mes, mes y día de la semana. Un asterisco (<code class="font-mono text-purple-400">*</code>) significa "cualquier valor". El clásico <code class="font-mono text-purple-400">0 7 * * *</code> se lee como «en el minuto 0 de la hora 7, todos los días, todos los meses, todos los días de la semana»; es decir, <strong>7h de la mañana, todos los días</strong>.
+        </p>
+<div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6">
+<div class="flex items-center gap-2 mb-3"><span class="w-3 h-3 rounded-full bg-red-400"></span><span class="w-3 h-3 rounded-full bg-yellow-400"></span><span class="w-3 h-3 rounded-full bg-purple-400"></span><span class="text-xs text-neutral-500 ml-2">Anatomía de cron (ejemplo ilustrativo)</span></div>
+<pre class="font-mono text-sm text-neutral-300 overflow-x-auto leading-relaxed"><span class="text-purple-400"># ┌───────── minuto (0-59)</span>
+<span class="text-purple-400"># │ ┌─────── hora (0-23)</span>
+<span class="text-purple-400"># │ │ ┌───── dia do mês (1-31)</span>
+<span class="text-purple-400"># │ │ │ ┌─── mês (1-12)</span>
+<span class="text-purple-400"># │ │ │ │ ┌─ dia da semana (0-6)</span>
+<span class="text-purple-400"># │ │ │ │ │</span>
+  0 7 * * *   <span class="text-neutral-500"># 7h todo dia</span>
+  0 8 * * 1   <span class="text-neutral-500"># 8h toda segunda</span>
+*/15 * * * *  <span class="text-neutral-500"># a cada 15 minutos</span></pre>
+</div>
+<h3 class="text-lg font-semibold text-purple-400 mb-3">Por qué aprender</h3>
+<p class="text-neutral-300 mb-4 arckhe-prose" data-arckhe-block="m3-1-t3-p2">Cron es el lenguaje universal de programación de tareas: aparece en Trigger.dev y en prácticamente todas las plataformas de automatización. Saber leer y escribir estos cinco campos te permite controlar cuándo se activa la tarea, sin depender de conjeturas ni de una interfaz gráfica limitada.</p>
+<div class="bg-primary/10 rounded-xl border border-primary/30 p-6 mb-6">
+<h3 class="text-lg font-semibold text-primary mb-2 flex items-center"><span class="mr-2">🎯</span> Consejo práctico</h3>
+<p class="text-neutral-300 text-sm">No necesitas memorizar la sintaxis: describe el horario en lenguaje natural («todas las mañanas a las 7 h») y deja que la IA genere la expresión cron. Pero reconocer los cinco campos te ayuda a comprobar si lo que generó coincide con lo que querías.</p>
+</div>
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-purple-400 font-semibold text-sm mb-1">5 campos</div><p class="text-xs text-neutral-400">Min, hora, día, mes, día de la semana.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-purple-400 font-semibold text-sm mb-1">* = cualquiera</div><p class="text-xs text-neutral-400">Comodín en cada posición.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-purple-400 font-semibold text-sm mb-1">Recurrente</div><p class="text-xs text-neutral-400">Se activa en ciclo.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-purple-400 font-semibold text-sm mb-1">0 7 * * *</div><p class="text-xs text-neutral-400">7h todos los días.</p></div>
+</div>
+<div class="flex justify-start mt-6">
+<button aria-pressed="false" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-purple-500/20 border border-purple-500/30 text-purple-400 hover:bg-purple-500/30 transition-colors" data-arckhe-read-toggle="" type="button">
+<span aria-hidden="true" class="arckhe-ico-todo">○</span><span aria-hidden="true" class="arckhe-ico-done hidden">●</span>
+<span class="arckhe-label-todo">Marcar como leído</span><span class="arckhe-label-done hidden">Leído</span>
+</button>
+</div>
+</section>
+<!-- TÓPICO 4 -->
+<section class="mb-16" data-arckhe-topic="modulo-3-1#topico-4" id="topico-4">
+<div class="flex items-center justify-between gap-4 mb-6 flex-wrap">
+<div class="flex items-center space-x-4">
+<span class="flex items-center justify-center w-12 h-12 rounded-full bg-purple-500/20 text-purple-400 font-bold text-xl">4</span>
+<h2 class="text-2xl font-bold">🗄️ GitHub como almacenamiento de código</h2>
+</div>
+<button aria-pressed="false" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-dark-700 border border-dark-600 text-neutral-300 hover:bg-dark-600 transition-colors text-sm" data-arckhe-doubt-toggle="" type="button">
+<span aria-hidden="true">?</span><span>Tengo una duda</span>
+</button>
+</div>
+<h3 class="text-lg font-semibold text-purple-400 mb-2">Qué es</h3>
+<p class="text-neutral-300 mb-6 leading-relaxed arckhe-prose" data-arckhe-block="m3-1-t4-p1">
+          O <strong class="text-purple-400">GitHub</strong> es almacenamiento de código en la nube. En vez de que el código viva solo en tu máquina, está en un <strong class="text-purple-400">repositorio</strong> (la carpeta del proyecto dentro de GitHub), accesible desde cualquier computadora, con un historial completo de versiones para hacer rollback y solucionar problemas. Las plataformas de deploy, como Trigger.dev, toman el código directamente de allí.
+        </p>
+<h3 class="text-lg font-semibold text-purple-400 mb-3">Por qué aprender</h3>
+<div class="bg-gradient-to-br from-purple-900/30 to-dark-800 rounded-xl border border-purple-500/30 p-6 mb-6">
+<p class="text-neutral-300 mb-3 arckhe-prose" data-arckhe-block="m3-1-t4-p2">Para que una automatización se ejecute en la nube, el código debe existir en un lugar al que la nube pueda acceder. GitHub es ese lugar: la única fuente de lo que va a producción. Además, el historial de commits permite volver a una versión que funcionaba cuando algo sale mal.</p>
+<ul class="space-y-2 text-neutral-300 text-sm">
+<li class="flex items-start space-x-2"><span class="text-purple-400 mt-1">•</span><span><strong>Acceso desde cualquier lugar:</strong> el código no queda vinculado a un dispositivo.</span></li>
+<li class="flex items-start space-x-2"><span class="text-purple-400 mt-1">•</span><span><strong>Historial + rollback:</strong> cada commit es un punto de restauración.</span></li>
+<li class="flex items-start space-x-2"><span class="text-purple-400 mt-1">•</span><span><strong>Integración de deploy:</strong> Trigger.dev lo obtiene directamente del repositorio.</span></li>
+</ul>
+</div>
+<h3 class="text-lg font-semibold text-purple-400 mb-3">Conceptos clave</h3>
+<h4 class="text-base font-bold mb-4">Vocabulario de Git</h4>
+<div class="space-y-6 mb-6">
+<div class="flex items-start space-x-4">
+<div class="flex-shrink-0 w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center"><span class="text-purple-400 font-bold">1</span></div>
+<div class="flex-1 bg-dark-800 rounded-xl p-5 border border-dark-600">
+<h4 class="font-semibold mb-1">Repositorio (repo)</h4>
+<p class="text-neutral-300 text-sm">La carpeta del proyecto en GitHub, que guarda todos los commits. Créala como privada e inicialízala con un README.</p>
+</div>
+</div>
+<div class="flex items-start space-x-4">
+<div class="flex-shrink-0 w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center"><span class="text-purple-400 font-bold">2</span></div>
+<div class="flex-1 bg-dark-800 rounded-xl p-5 border border-dark-600">
+<h4 class="font-semibold mb-1">Commit</h4>
+<p class="text-neutral-300 text-sm">Una instantánea guardada del código, con una descripción de los cambios. Es tu punto de restauración en el historial.</p>
+</div>
+</div>
+<div class="flex items-start space-x-4">
+<div class="flex-shrink-0 w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center"><span class="text-purple-400 font-bold">3</span></div>
+<div class="flex-1 bg-dark-800 rounded-xl p-5 border border-dark-600">
+<h4 class="font-semibold mb-1">Push</h4>
+<p class="text-neutral-300 text-sm">La acción de enviar los commits de tu máquina a GitHub. El asistente conecta la carpeta local con el repo y hace el primer commit por ti.</p>
+</div>
+</div>
+</div>
+<div class="bg-primary/10 rounded-xl border border-primary/30 p-6 mb-6">
+<h3 class="text-lg font-semibold text-primary mb-2 flex items-center"><span class="mr-2">🎯</span> Consejo práctico</h3>
+<p class="text-neutral-300 text-sm">Prefiere una ruta local limpia (p. ej., Documentos) y evita colocar el proyecto dentro de una carpeta sincronizada con la nube. Verás varias solicitudes de permiso para comandos bash; aprobarlas es normal, no es un error.</p>
+</div>
+<div class="flex justify-start mt-6">
+<button aria-pressed="false" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-purple-500/20 border border-purple-500/30 text-purple-400 hover:bg-purple-500/30 transition-colors" data-arckhe-read-toggle="" type="button">
+<span aria-hidden="true" class="arckhe-ico-todo">○</span><span aria-hidden="true" class="arckhe-ico-done hidden">●</span>
+<span class="arckhe-label-todo">Marcar como leído</span><span class="arckhe-label-done hidden">Leído</span>
+</button>
+</div>
+</section>
+<!-- TÓPICO 5 -->
+<section class="mb-16" data-arckhe-topic="modulo-3-1#topico-5" id="topico-5">
+<div class="flex items-center justify-between gap-4 mb-6 flex-wrap">
+<div class="flex items-center space-x-4">
+<span class="flex items-center justify-center w-12 h-12 rounded-full bg-purple-500/20 text-purple-400 font-bold text-xl">5</span>
+<h2 class="text-2xl font-bold">🔒 gh CLI y .gitignore</h2>
+</div>
+<button aria-pressed="false" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-dark-700 border border-dark-600 text-neutral-300 hover:bg-dark-600 transition-colors text-sm" data-arckhe-doubt-toggle="" type="button">
+<span aria-hidden="true">?</span><span>Tengo una duda</span>
+</button>
+</div>
+<h3 class="text-lg font-semibold text-purple-400 mb-2">Qué es</h3>
+<p class="text-neutral-300 mb-6 leading-relaxed arckhe-prose" data-arckhe-block="m3-1-t5-p1">
+          O <strong class="text-purple-400">gh</strong> (GitHub CLI) es la herramienta de línea de comandos que autentica y conecta el proyecto local con GitHub. El <strong class="text-purple-400">.gitignore</strong> es un archivo que enumera lo que <em>nunca</em> debe subirse al repositorio. Juntos, te permiten subir el código de forma segura y mantienen los secretos fuera de la nube pública.
+        </p>
+<h3 class="text-lg font-semibold text-purple-400 mb-3">Por qué aprender</h3>
+<div class="bg-red-900/20 rounded-xl border border-red-500/30 p-6 mb-6">
+<h3 class="text-lg font-semibold text-red-400 mb-3 flex items-center"><span class="mr-2">⚠️</span> La regla de oro: el .env nunca se sube</h3>
+<p class="text-neutral-300 text-sm mb-3 arckhe-prose" data-arckhe-block="m3-1-t5-p2">El archivo <code class="font-mono text-red-400">.env</code> guarda las claves de API. Si termina en un repositorio (aunque sea privado), tus claves quedan expuestas. El asistente agrega el <code class="font-mono">.env</code> a <code class="font-mono">.gitignore</code> automáticamente — pero revísalo.</p>
+<ul class="space-y-2 text-neutral-300 text-sm">
+<li class="flex items-start space-x-2"><span class="text-red-400">✗</span><span>Nunca hagas commit del <code class="font-mono text-red-400">.env</code> — el punto de partida ayuda, pero confía en el <code class="font-mono">.gitignore</code>.</span></li>
+<li class="flex items-start space-x-2"><span class="text-red-400">✗</span><span>Nunca pegues claves de API en el chat.</span></li>
+<li class="flex items-start space-x-2"><span class="text-red-400">✗</span><span>No asumas que "repo privado" = seguro para guardar secretos.</span></li>
+</ul>
+</div>
+<h3 class="text-lg font-semibold text-purple-400 mb-3">Conceptos clave</h3>
+<h4 class="text-base font-bold mb-4">Instalar y autenticar gh</h4>
+<div class="space-y-6 mb-6">
+<div class="flex items-start space-x-4">
+<div class="flex-shrink-0 w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center"><span class="text-purple-400 font-bold">1</span></div>
+<div class="flex-1 bg-dark-800 rounded-xl p-5 border border-dark-600">
+<h4 class="font-semibold mb-1">Requisito previo del gestor de paquetes</h4>
+<p class="text-neutral-300 text-sm">En macOS, instala primero Homebrew; en Windows, WinGet. Después, <code class="font-mono text-purple-400">brew install gh</code> (o el equivalente).</p>
+</div>
+</div>
+<div class="flex items-start space-x-4">
+<div class="flex-shrink-0 w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center"><span class="text-purple-400 font-bold">2</span></div>
+<div class="flex-1 bg-dark-800 rounded-xl p-5 border border-dark-600">
+<h4 class="font-semibold mb-1">Autenticar con gh auth login</h4>
+<p class="text-neutral-300 text-sm">Elige GitHub.com, HTTPS y autenticación mediante el navegador; pega el código de un solo uso y autoriza.</p>
+</div>
+</div>
+<div class="flex items-start space-x-4">
+<div class="flex-shrink-0 w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center"><span class="text-purple-400 font-bold">3</span></div>
+<div class="flex-1 bg-dark-800 rounded-xl p-5 border border-dark-600">
+<h4 class="font-semibold mb-1">Conectar y verificar</h4>
+<p class="text-neutral-300 text-sm">El asistente conecta la carpeta local al repo, trae el README y escribe el <code class="font-mono">.gitignore</code> y confirma la sincronización.</p>
+</div>
+</div>
+</div>
+<div class="bg-primary/10 rounded-xl border border-primary/30 p-6 mb-6">
+<h3 class="text-lg font-semibold text-primary mb-2 flex items-center"><span class="mr-2">🎯</span> Consejo práctico</h3>
+<p class="text-neutral-300 text-sm">Elige un nombre de usuario público y profesional: aparece en tu perfil. Y recuerda: es normal que te pidan permiso repetidamente para ejecutar comandos bash durante la conexión; lee cada solicitud para entender cada paso.</p>
+</div>
+<div class="flex justify-start mt-6">
+<button aria-pressed="false" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-purple-500/20 border border-purple-500/30 text-purple-400 hover:bg-purple-500/30 transition-colors" data-arckhe-read-toggle="" type="button">
+<span aria-hidden="true" class="arckhe-ico-todo">○</span><span aria-hidden="true" class="arckhe-ico-done hidden">●</span>
+<span class="arckhe-label-todo">Marcar como leído</span><span class="arckhe-label-done hidden">Leído</span>
+</button>
+</div>
+</section>
+<!-- TÓPICO 6 -->
+<section class="mb-16" data-arckhe-topic="modulo-3-1#topico-6" id="topico-6">
+<div class="flex items-center justify-between gap-4 mb-6 flex-wrap">
+<div class="flex items-center space-x-4">
+<span class="flex items-center justify-center w-12 h-12 rounded-full bg-purple-500/20 text-purple-400 font-bold text-xl">6</span>
+<h2 class="text-2xl font-bold">🚀 Trigger.dev</h2>
+</div>
+<button aria-pressed="false" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-dark-700 border border-dark-600 text-neutral-300 hover:bg-dark-600 transition-colors text-sm" data-arckhe-doubt-toggle="" type="button">
+<span aria-hidden="true">?</span><span>Tengo una duda</span>
+</button>
+</div>
+<h3 class="text-lg font-semibold text-purple-400 mb-2">Qué es</h3>
+<p class="text-neutral-300 mb-6 leading-relaxed arckhe-prose" data-arckhe-block="m3-1-t6-p1">
+          O <strong class="text-purple-400">Trigger.dev</strong> es el motor de ejecución en la nube, como un asistente firme y confiable, no un recordatorio pegado en el refrigerador. Ejecuta las tareas <strong class="text-purple-400">sin timeouts</strong> (todo el tiempo que sea necesario), con <strong class="text-purple-400">reintentos automáticos</strong>, <strong class="text-purple-400">traces completos</strong> de cada paso, soporte para agendas y webhooks, y <strong class="text-purple-400">alertas de fallo</strong>. Se ejecuta en TypeScript, pero la IA escribe el TypeScript, así que el enfoque de vibe coding no cambia.
+        </p>
+<h3 class="text-lg font-semibold text-purple-400 mb-3">Por qué aprender</h3>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+<div class="bg-purple-900/20 rounded-xl border border-purple-500/30 p-6">
+<h4 class="font-bold text-purple-400 mb-4">✓ Lo que ofrece Trigger.dev</h4>
+<ul class="space-y-3 text-neutral-300 text-sm">
+<li class="flex items-start space-x-2"><span class="text-purple-400">✓</span><span>Sin timeout: las tareas largas se ejecutan hasta terminar.</span></li>
+<li class="flex items-start space-x-2"><span class="text-purple-400">✓</span><span>Retries automáticos para fallas transitorias.</span></li>
+<li class="flex items-start space-x-2"><span class="text-purple-400">✓</span><span>Traces + alertas + MCP oficial para que la IA lo gestione.</span></li>
+</ul>
+</div>
+<div class="bg-blue-900/20 rounded-xl border border-blue-500/30 p-6">
+<h4 class="font-bold text-blue-400 mb-4">📊 Por qué TypeScript no es un problema</h4>
+<ul class="space-y-3 text-neutral-300 text-sm">
+<li class="flex items-start space-x-2"><span class="text-blue-400">•</span><span>La IA genera todo el código TypeScript a partir de la conversación.</span></li>
+<li class="flex items-start space-x-2"><span class="text-blue-400">•</span><span>Sigues describiendo el resultado, no escribiendo código.</span></li>
+<li class="flex items-start space-x-2"><span class="text-blue-400">•</span><span>El flujo de prompting es exactamente el mismo que en las fases anteriores.</span></li>
+</ul>
+</div>
+</div>
+<h3 class="text-lg font-semibold text-purple-400 mb-3">Conceptos clave</h3>
+<p class="text-neutral-300 mb-4 arckhe-prose" data-arckhe-block="m3-1-t6-p2">La división de responsabilidades es clara: el <strong>GitHub almacena</strong> el código; el <strong>Trigger.dev ejecuta</strong> — programación, webhooks, reintentos, registro y alertas. El dashboard de Trigger.dev es tu ventana a lo que sucede en producción, lo que ayuda precisamente a cerrar la brecha agentic, ya que la IA ya no está observando los errores.</p>
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-purple-400 font-semibold text-sm mb-1">Sin timeout</div><p class="text-xs text-neutral-400">Ejecuta el tiempo que necesites.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-purple-400 font-semibold text-sm mb-1">Retries</div><p class="text-xs text-neutral-400">Inténtalo de nuevo por tu cuenta.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-purple-400 font-semibold text-sm mb-1">Traces</div><p class="text-xs text-neutral-400">Cada paso queda registrado.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-purple-400 font-semibold text-sm mb-1">Dashboard</div><p class="text-xs text-neutral-400">Ventana de producción.</p></div>
+</div>
+<div class="flex justify-start mt-6">
+<button aria-pressed="false" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-purple-500/20 border border-purple-500/30 text-purple-400 hover:bg-purple-500/30 transition-colors" data-arckhe-read-toggle="" type="button">
+<span aria-hidden="true" class="arckhe-ico-todo">○</span><span aria-hidden="true" class="arckhe-ico-done hidden">●</span>
+<span class="arckhe-label-todo">Marcar como leído</span><span class="arckhe-label-done hidden">Leído</span>
+</button>
+</div>
+</section>
+<!-- TÓPICO 7 -->
+<section class="mb-16" data-arckhe-topic="modulo-3-1#topico-7" id="topico-7">
+<div class="flex items-center justify-between gap-4 mb-6 flex-wrap">
+<div class="flex items-center space-x-4">
+<span class="flex items-center justify-center w-12 h-12 rounded-full bg-purple-500/20 text-purple-400 font-bold text-xl">7</span>
+<h2 class="text-2xl font-bold">🧰 Inicializar proyecto + MCP de Trigger.dev</h2>
+</div>
+<button aria-pressed="false" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-dark-700 border border-dark-600 text-neutral-300 hover:bg-dark-600 transition-colors text-sm" data-arckhe-doubt-toggle="" type="button">
+<span aria-hidden="true">?</span><span>Tengo una duda</span>
+</button>
+</div>
+<h3 class="text-lg font-semibold text-purple-400 mb-2">Qué es</h3>
+<p class="text-neutral-300 mb-6 leading-relaxed arckhe-prose" data-arckhe-block="m3-1-t7-p1">
+          Inicializar el proyecto significa instalar el <strong class="text-purple-400">MCP oficial de Trigger.dev</strong> (que permite a la IA gestionar el proyecto mediante una conversación), ejecutar el <code class="font-mono text-purple-400">init</code> (crea el <code class="font-mono">trigger.config.ts</code> y la carpeta de tasks) y subir el <strong class="text-purple-400">worker de desarrollo</strong> para que las tareas se registren y se ejecuten. La cuenta de Trigger.dev se crea con GitHub, y el proyecto recibe el mismo nombre que el repositorio.
+        </p>
+<h3 class="text-lg font-semibold text-purple-400 mb-3">Por qué aprender</h3>
+<h4 class="text-base font-bold mb-4">La secuencia de configuración inicial</h4>
+<div class="space-y-6 mb-6">
+<div class="flex items-start space-x-4">
+<div class="flex-shrink-0 w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center"><span class="text-purple-400 font-bold">1</span></div>
+<div class="flex-1 bg-dark-800 rounded-xl p-5 border border-dark-600">
+<h4 class="font-semibold mb-1">Instalar el MCP y reiniciar</h4>
+<p class="text-neutral-300 text-sm">Pídele a la IA que instale el MCP de Trigger.dev; aprueba los comandos. <strong>Reinicia el asistente después</strong> — si no, puede que el server no aparezca (causa común de error).</p>
+</div>
+</div>
+<div class="flex items-start space-x-4">
+<div class="flex-shrink-0 w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center"><span class="text-purple-400 font-bold">2</span></div>
+<div class="flex-1 bg-dark-800 rounded-xl p-5 border border-dark-600">
+<h4 class="font-semibold mb-1">Copiar el Project ID y ejecutar el init</h4>
+<p class="text-neutral-300 text-sm">Obtén el Project ID en Project Settings &gt; General. El <code class="font-mono text-purple-400">init</code> es interactivo y puede que tengas que ejecutarlo en la terminal; elige el ejemplo "hello world".</p>
+</div>
+</div>
+<div class="flex items-start space-x-4">
+<div class="flex-shrink-0 w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center"><span class="text-purple-400 font-bold">3</span></div>
+<div class="flex-1 bg-dark-800 rounded-xl p-5 border border-dark-600">
+<h4 class="font-semibold mb-1">Inicia el worker de dev y confirma</h4>
+<p class="text-neutral-300 text-sm">Ejecuta el worker de desarrollo para registrar la task; confirma que «hello world» aparece en el dashboard. Pídele a la IA que la dispare y revisa el run, los traces, el payload y el output.</p>
+</div>
+</div>
+</div>
+<h3 class="text-lg font-semibold text-purple-400 mb-3">Conceptos clave</h3>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+<div class="bg-purple-900/20 rounded-xl border border-purple-500/30 p-6">
+<h4 class="font-bold text-purple-400 mb-4">✓ Anatomía del dashboard</h4>
+<ul class="space-y-3 text-neutral-300 text-sm">
+<li class="flex items-start space-x-2"><span class="text-purple-400">✓</span><span>Task view, lista de Runs y trazas por ejecución.</span></li>
+<li class="flex items-start space-x-2"><span class="text-purple-400">✓</span><span>Timeline, paneles de payload y output.</span></li>
+<li class="flex items-start space-x-2"><span class="text-purple-400">✓</span><span>Secciones de Schedules, Queues y Alerts.</span></li>
+</ul>
+</div>
+<div class="bg-red-900/20 rounded-xl border border-red-500/30 p-6">
+<h4 class="font-bold text-red-400 mb-4">✗ Trampas comunes</h4>
+<ul class="space-y-3 text-neutral-300 text-sm">
+<li class="flex items-start space-x-2"><span class="text-red-400">✗</span><span>Olvidar reiniciar después de instalar el MCP.</span></li>
+<li class="flex items-start space-x-2"><span class="text-red-400">✗</span><span>Espera a que termine el init no interactivo (a veces se necesita la terminal).</span></li>
+<li class="flex items-start space-x-2"><span class="text-red-400">✗</span><span>Confundir el entorno de desarrollo con el de producción al probar.</span></li>
+</ul>
+</div>
+</div>
+<div class="bg-primary/10 rounded-xl border border-primary/30 p-6 mb-6">
+<h3 class="text-lg font-semibold text-primary mb-2 flex items-center"><span class="mr-2">🎯</span> Consejo práctico</h3>
+<p class="text-neutral-300 text-sm">Abre siempre la carpeta del proyecto en el editor para que la IA pueda gestionarlo mediante una conversación, en vez de recurrir a la terminal. Construye y prueba en <strong>dev</strong>; promuévelo a <strong>producción</strong> cuando esté listo para salir al aire.</p>
+</div>
+<div class="flex justify-start mt-6">
+<button aria-pressed="false" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-purple-500/20 border border-purple-500/30 text-purple-400 hover:bg-purple-500/30 transition-colors" data-arckhe-read-toggle="" type="button">
+<span aria-hidden="true" class="arckhe-ico-todo">○</span><span aria-hidden="true" class="arckhe-ico-done hidden">●</span>
+<span class="arckhe-label-todo">Marcar como leído</span><span class="arckhe-label-done hidden">Leído</span>
+</button>
+</div>
+</section>
+<!-- TÓPICO 8 -->
+<section class="mb-16" data-arckhe-topic="modulo-3-1#topico-8" id="topico-8">
+<div class="flex items-center justify-between gap-4 mb-6 flex-wrap">
+<div class="flex items-center space-x-4">
+<span class="flex items-center justify-center w-12 h-12 rounded-full bg-purple-500/20 text-purple-400 font-bold text-xl">8</span>
+<h2 class="text-2xl font-bold">🗝️ Gestión de secretos</h2>
+</div>
+<button aria-pressed="false" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-dark-700 border border-dark-600 text-neutral-300 hover:bg-dark-600 transition-colors text-sm" data-arckhe-doubt-toggle="" type="button">
+<span aria-hidden="true">?</span><span>Tengo una duda</span>
+</button>
+</div>
+<h3 class="text-lg font-semibold text-purple-400 mb-2">Qué es</h3>
+<p class="text-neutral-300 mb-6 leading-relaxed arckhe-prose" data-arckhe-block="m3-1-t8-p1">
+          Las claves y los secretos nunca pueden estar en el código público, y Trigger.dev no puede leer el <code class="font-mono text-purple-400">.env</code> local. La solución es guardar los secrets en el dashboard de <strong class="text-purple-400">Environment Variables</strong> de Trigger.dev: quedan fuera del código y están <strong class="text-purple-400">inyectados en tiempo de ejecución</strong>, solo cuando se ejecuta la tarea. Localmente, mantienes un <code class="font-mono">.env</code> (ignorado por git) para desarrollo.
+        </p>
+<h3 class="text-lg font-semibold text-purple-400 mb-3">Por qué aprender</h3>
+<div class="bg-gradient-to-br from-purple-900/30 to-dark-800 rounded-xl border border-purple-500/30 p-6 mb-6">
+<p class="text-neutral-300 mb-3 arckhe-prose" data-arckhe-block="m3-1-t8-p2">Sin los secrets en la nube, la tarea funciona localmente, pero falla en producción, porque allí no tiene acceso a tu <code class="font-mono">.env</code>. El asistente crea el <code class="font-mono">.env</code>, garantiza que esté en el <code class="font-mono">.gitignore</code>, genera un <code class="font-mono">.env.example</code> seguro para versionar y actualiza el código para leer de <code class="font-mono">process.env</code>.</p>
+<ul class="space-y-2 text-neutral-300 text-sm">
+<li class="flex items-start space-x-2"><span class="text-purple-400 mt-1">•</span><span><strong>Local:</strong> <code class="font-mono">.env</code> en la máquina, para desarrollar.</span></li>
+<li class="flex items-start space-x-2"><span class="text-purple-400 mt-1">•</span><span><strong>Nube:</strong> Environment Variables de Trigger.dev, inyectadas en runtime.</span></li>
+<li class="flex items-start space-x-2"><span class="text-purple-400 mt-1">•</span><span><strong>Versionable:</strong> solo el <code class="font-mono">.env.example</code> (sin valores reales) se sube al repo.</span></li>
+</ul>
+</div>
+<h3 class="text-lg font-semibold text-purple-400 mb-3">Conceptos clave</h3>
+<div class="bg-red-900/20 rounded-xl border border-red-500/30 p-6 mb-6">
+<h3 class="text-lg font-semibold text-red-400 mb-3 flex items-center"><span class="mr-2">⚠️</span> Las tres reglas de oro</h3>
+<ul class="space-y-2 text-neutral-300 text-sm">
+<li class="flex items-start space-x-2"><span class="text-red-400">✗</span><span>Nunca pegues claves de API en el chat del asistente.</span></li>
+<li class="flex items-start space-x-2"><span class="text-red-400">✗</span><span>Nunca hagas commit del <code class="font-mono text-red-400">.env</code> en GitHub.</span></li>
+<li class="flex items-start space-x-2"><span class="text-red-400">✗</span><span>No olvides agregar la variable también en el entorno de <strong>producción</strong>, no solo en el de desarrollo.</span></li>
+</ul>
+</div>
+<div class="bg-primary/10 rounded-xl border border-primary/30 p-6 mb-6">
+<h3 class="text-lg font-semibold text-primary mb-2 flex items-center"><span class="mr-2">🎯</span> Consejo práctico</h3>
+<p class="text-neutral-300 text-sm">Al agregar cada clave (p. ej., Anthropic, Firecrawl, Google Sheets mediante OAuth), marca <strong>dev Y prod</strong> — olvidar el entorno de producción es uno de los motivos más comunes por los que una tarea funciona en la prueba y falla cuando se publica. Considera rotar las claves y usar claves distintas para local y producción.</p>
+</div>
+<!-- Checagem leve -->
+<div class="arckhe-check mt-8 bg-dark-800 border border-dark-600 rounded-xl p-6" data-arckhe-check="modulo-3-1#q1">
+<p class="arckhe-check__q font-medium mb-4">Autocuración (opcional): la tarea funciona en la prueba local, pero falla en producción e indica que falta una clave de API. ¿Dónde está probablemente el problema?</p>
+<div class="arckhe-check-options arckhe-check__options space-y-2">
+<button class="arckhe-check__option block w-full text-left px-4 py-2 rounded-lg bg-dark-700 border border-dark-600 hover:bg-dark-600 transition-colors text-sm" data-arckhe-check-option="0" type="button">El código está mal: la IA escribió TypeScript de forma incorrecta.</button>
+<button class="arckhe-check__option block w-full text-left px-4 py-2 rounded-lg bg-dark-700 border border-dark-600 hover:bg-dark-600 transition-colors text-sm" data-arckhe-check-option="1" type="button">La variable de entorno se agregó solo al entorno de desarrollo, no al de producción.</button>
+<button class="arckhe-check__option block w-full text-left px-4 py-2 rounded-lg bg-dark-700 border border-dark-600 hover:bg-dark-600 transition-colors text-sm" data-arckhe-check-option="2" type="button">El .env local debe subirse a GitHub para que producción pueda leerlo.</button>
+</div>
+<div aria-live="polite" class="mt-4 text-sm" data-arckhe-check-feedback="" role="status"></div>
+</div>
+<div class="flex justify-start mt-8">
+<button aria-pressed="false" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-purple-500/20 border border-purple-500/30 text-purple-400 hover:bg-purple-500/30 transition-colors" data-arckhe-read-toggle="" type="button">
+<span aria-hidden="true" class="arckhe-ico-todo">○</span><span aria-hidden="true" class="arckhe-ico-done hidden">●</span>
+<span class="arckhe-label-todo">Marcar como leído</span><span class="arckhe-label-done hidden">Leído</span>
+</button>
+</div>
+</section>
+<!-- RESUMO -->
+<section class="mb-8">
+<div class="bg-gradient-to-br from-purple-900/40 via-dark-800 to-dark-800 rounded-xl border border-purple-500/30 p-8">
+<h2 class="text-2xl font-bold mb-6 flex items-center"><span class="mr-3">📌</span> Resumen del módulo</h2>
+<div class="space-y-4 mb-8">
+<div class="flex items-start space-x-3"><span class="text-purple-400 mt-1">✓</span><div><strong class="text-neutral-100">Automatizaciones alojadas</strong><span class="text-neutral-400"> — se ejecutan solos en la nube, según una agenda (cron) o un evento (webhook).</span></div></div>
+<div class="flex items-start space-x-3"><span class="text-purple-400 mt-1">✓</span><div><strong class="text-neutral-100">Brecha agéntica</strong><span class="text-neutral-400"> — sin la IA observando, la brecha se cierra con retries, traces y alertas.</span></div></div>
+<div class="flex items-start space-x-3"><span class="text-purple-400 mt-1">✓</span><div><strong class="text-neutral-100">Cron</strong><span class="text-neutral-400"> — 5 campos; <code class="font-mono">0 7 * * *</code> = 7h todos los días.</span></div></div>
+<div class="flex items-start space-x-3"><span class="text-purple-400 mt-1">✓</span><div><strong class="text-neutral-100">GitHub + gh + .gitignore</strong><span class="text-neutral-400"> — código en la nube; commit/push; el .env nunca se sube.</span></div></div>
+<div class="flex items-start space-x-3"><span class="text-purple-400 mt-1">✓</span><div><strong class="text-neutral-100">Trigger.dev + secrets</strong><span class="text-neutral-400"> — motor con retries/logs; env vars inyectadas en runtime, dev y prod.</span></div></div>
+</div>
+<div class="bg-dark-800/50 rounded-lg p-4 mb-8">
+<h3 class="font-semibold text-purple-400 mb-2">Próximo Módulo:</h3>
+<p class="text-neutral-300">3.2 — Agentes en producción: programados &amp; webhooks</p>
+</div>
+<div class="flex flex-col sm:flex-row gap-4">
+<a class="flex-1 text-center px-6 py-3 bg-dark-700 text-neutral-300 rounded-lg font-semibold hover:bg-dark-600 transition-colors" href="index.html">← Volver a la ruta</a>
+<a class="flex-1 text-center px-6 py-3 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-500 transition-colors" href="modulo-3-2.html">Próximo Módulo →</a>
+</div>
+</div>
+</section>
+</main>
+<!-- TOC sticky + scrollspy -->
+<aside class="hidden lg:block">
+<nav aria-label="Índice de la página" class="sticky top-24 self-start" data-arckhe-toc="">
+<p class="text-sm text-neutral-400 mb-3">Sección <span data-arckhe-section-counter=""><span class="arckhe-toc-pos">1</span> de <span class="arckhe-toc-total">8</span></span></p>
+<ol class="space-y-1.5 text-sm">
+<li><a class="arckhe-toc-link text-neutral-400 hover:text-purple-400 block" href="#topico-1">1. Automatizaciones alojadas</a></li>
+<li><a class="arckhe-toc-link text-neutral-400 hover:text-purple-400 block" href="#topico-2">2. La brecha agentic</a></li>
+<li><a class="arckhe-toc-link text-neutral-400 hover:text-purple-400 block" href="#topico-3">3. Cron</a></li>
+<li><a class="arckhe-toc-link text-neutral-400 hover:text-purple-400 block" href="#topico-4">4. GitHub</a></li>
+<li><a class="arckhe-toc-link text-neutral-400 hover:text-purple-400 block" href="#topico-5">5. gh CLI &amp; .gitignore</a></li>
+<li><a class="arckhe-toc-link text-neutral-400 hover:text-purple-400 block" href="#topico-6">6. Trigger.dev</a></li>
+<li><a class="arckhe-toc-link text-neutral-400 hover:text-purple-400 block" href="#topico-7">7. Init + MCP</a></li>
+<li><a class="arckhe-toc-link text-neutral-400 hover:text-purple-400 block" href="#topico-8">8. Gestión de secretos</a></li>
+</ol>
+</nav>
+</aside>
+</div>
+<footer class="border-t border-dark-600 py-8 mt-8">
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-neutral-500 text-sm">
+<p>Vibe Coding en la práctica · Curso original <a class="text-sky-400 hover:text-sky-300 font-medium" href="https://linnoff88-dev.github.io/arckhe-vibe-coding" target="_blank">ARCKHÉ AI</a> · 2026</p>
+</div>
+</footer>
+<script>
+    const themeToggle = document.getElementById('theme-toggle');
+    const themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
+    const themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
+    const htmlEl = document.documentElement;
+    if (htmlEl.classList.contains('dark')) { themeToggleLightIcon.classList.remove('hidden'); }
+    else { themeToggleDarkIcon.classList.remove('hidden'); }
+    themeToggle.addEventListener('click', () => {
+      themeToggleDarkIcon.classList.toggle('hidden');
+      themeToggleLightIcon.classList.toggle('hidden');
+      htmlEl.classList.toggle('dark');
+      const isDark = htmlEl.classList.contains('dark');
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+      if (window.ARCKHÉ AI && ARCKHÉ AI.setPref) { ARCKHÉ AI.setPref('theme', isDark ? 'arckhe-dark' : 'claro'); }
+    });
+  </script>
+<script src="../../../assets/learn.js"></script>
+<script>
+    if (window.ARCKHÉ AI && typeof window.ARCKHÉ AI.init === 'function') {
+      window.ARCKHÉ AI.init();
+      if (window.ARCKHÉ AI.registerCheck) {
+        ARCKHÉ AI.registerCheck('modulo-3-1#q1', {
+          answer: 1,
+          explain: {
+            0: 'Provavelmente não. Se funciona localmente lendo o .env, o código está correto — o que falta é a chave no ambiente da nuvem.',
+            1: 'Isso. O Trigger.dev injeta env vars por ambiente; adicione a chave também em produção, não só em dev.',
+            2: 'Não. O .env nunca deve ir para o GitHub — os secrets vivem nas Environment Variables do Trigger.dev.'
+          }
+        });
+      }
+    }
+  </script>
+</body>
+</html>

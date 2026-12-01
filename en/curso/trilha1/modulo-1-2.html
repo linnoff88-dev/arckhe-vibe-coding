@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en">
+<head>
+<link rel="icon" href="/capa/favicon.ico" type="image/x-icon">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="vibe-coding" name="arckhe-course"/>
+<!-- ANTI-FOUC: script BLOQUEANTE, SEPARADO, PRIMEIRO no <head>
+<link rel="icon" href="/capa/favicon.ico" type="image/x-icon">, antes do Tailwind e do learn.css. -->
+<script>
+  (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'arckhe-dark', font: 'inter', fontScale: 100, lineWidth: 68, leading: 1.7, accent: 'emerald' };
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      var p = clone(DEF);
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
+        } else {
+          var legacy = localStorage.getItem('theme');
+          if (legacy === 'light') p.theme = 'claro';
+          else if (legacy === 'dark') p.theme = 'arckhe-dark';
+        }
+      } catch (e) { p = clone(DEF); }
+
+      var THEMES = {
+        'arckhe-dark': { dark: true,  attr: null,        cs: 'dark'  },
+        'claro':      { dark: false, attr: null,        cs: 'light' },
+        'sepia':      { dark: false, attr: 'sepia',     cs: 'light' },
+        'foco':       { dark: null,  attr: 'foco',      cs: null    },
+        'contraste':  { dark: true,  attr: 'contraste', cs: 'dark'  }
+      };
+      var t = THEMES[p.theme] || THEMES['arckhe-dark'];
+
+      if (t.dark === true) html.classList.add('dark');
+      else if (t.dark === false) html.classList.remove('dark');
+
+      if (t.attr) html.setAttribute('data-theme', t.attr);
+      else html.removeAttribute('data-theme');
+
+      html.style.colorScheme = (t.cs ? t.cs : (html.classList.contains('dark') ? 'dark' : 'light'));
+
+      html.setAttribute('data-font', p.font || 'inter');
+      html.setAttribute('data-accent', p.accent || 'emerald');
+
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--arckhe-font-scale', (scale / 100).toString());
+      s.setProperty('font-size', scale + '%');
+      s.setProperty('--measure', (+p.lineWidth || 68) + 'ch');
+      s.setProperty('--lh-body', (+p.leading || 1.7).toString());
+      var fam = p.font === 'system'
+        ? 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
+        : (p.font === 'leitura'
+          ? '"Atkinson Hyperlegible", "Inter", system-ui, sans-serif'
+          : '"Inter", system-ui, sans-serif');
+      s.setProperty('--font-body', fam);
+
+      var ACC = {
+        emerald: [152, 76, 45], blue: [217, 91, 60], purple: [258, 90, 66],
+        amber: [38, 92, 50], teal: [174, 72, 41], rose: [350, 89, 60]
+      };
+      var a = ACC[p.accent] || ACC.emerald;
+      s.setProperty('--accent-h', a[0] + '');
+      s.setProperty('--accent-s', a[1] + '%');
+      s.setProperty('--accent-l', a[2] + '%');
+      s.setProperty('--accent', 'hsl(' + a[0] + ' ' + a[1] + '% ' + a[2] + '%)');
+    } catch (err) {
+      try { document.documentElement.classList.add('dark'); document.documentElement.style.colorScheme = 'dark'; } catch (e) {}
+    }
+  })();
+  </script>
+<title>Module 1.2 · The Complete Cycle: Plan → Build → Troubleshoot → Optimize | Vibe Coding</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: '#6C67BD',
+            dark: { 900: '#111827', 800: '#1f2937', 700: '#374151', 600: '#4b5563' }
+          }
+        }
+      }
+    }
+  </script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<!-- Manifesto do curso (OBRIGATORIO, identico em TODA pagina) -->
+<script data-arckhe-manifest="" type="application/json">
+  {
+    "course": "vibe-coding",
+    "tracks": [
+      { "n": "1", "title": "Fundamentos & Primeiro Workflow", "modules": [
+        { "id": "1-1", "title": "Fundamentos & Ambiente", "topics": 6, "href": "curso/trilha1/modulo-1-1.html" },
+        { "id": "1-2", "title": "O Ciclo Completo: Plan, Build, Troubleshoot, Optimize", "topics": 8, "href": "curso/trilha1/modulo-1-2.html" },
+        { "id": "1-3", "title": "De Funciona a Funciona Bem: Enhancement", "topics": 8, "href": "curso/trilha1/modulo-1-3.html" }
+      ]},
+      { "n": "2", "title": "Domínio do Agente de Código", "modules": [
+        { "id": "2-1", "title": "Workflows Agênticos & o Framework WAT", "topics": 9, "href": "curso/trilha2/modulo-2-1.html" },
+        { "id": "2-2", "title": "Estendendo o Agente: MCP & Pesquisa", "topics": 7, "href": "curso/trilha2/modulo-2-2.html" },
+        { "id": "2-3", "title": "Skills, Geração de Artefatos & Tokens", "topics": 9, "href": "curso/trilha2/modulo-2-3.html" }
+      ]},
+      { "n": "3", "title": "Hospedagem & Deploy", "modules": [
+        { "id": "3-1", "title": "Do Local ao Sempre-Ligado: GitHub & Trigger.dev", "topics": 8, "href": "curso/trilha3/modulo-3-1.html" },
+        { "id": "3-2", "title": "Agentes em Produção: Agendados & Webhooks", "topics": 8, "href": "curso/trilha3/modulo-3-2.html" }
+      ]},
+      { "n": "4", "title": "Construindo Frontends & Apps", "modules": [
+        { "id": "4-1", "title": "Modelo Mental & Primeiro App", "topics": 8, "href": "curso/trilha4/modulo-4-1.html" },
+        { "id": "4-2", "title": "Produção Real: Auth, Segurança, Pagamentos & Integração", "topics": 9, "href": "curso/trilha4/modulo-4-2.html" }
+      ]}
+    ]
+  }
+  </script>
+<link href="../../../assets/learn.css" rel="stylesheet"/>
+<style>
+    body { font-family: 'Inter', sans-serif; }
+    .dark body { background-color: #111827; }
+    .topic-explanation { display: none; }
+    .topic-explanation.active { display: block; }
+    [id] { scroll-margin-top: 5rem; }
+    html:not(.dark) svg[role="img"] { filter: saturate(0.82) brightness(0.96); }
+
+    /* Light mode - base */
+    html:not(.dark) body { background-color: #f8fafc; }
+    html:not(.dark) .bg-dark-900 { background-color: #ffffff; }
+    html:not(.dark) .bg-dark-800 { background-color: #f9fafb; }
+    html:not(.dark) .bg-dark-700 { background-color: #f3f4f6; }
+    html:not(.dark) .bg-dark-600 { background-color: #e5e7eb; }
+    html:not(.dark) .text-neutral-100 { color: #111827; }
+    html:not(.dark) .text-neutral-300 { color: #4b5563; }
+    html:not(.dark) .text-neutral-400 { color: #6b7280; }
+    html:not(.dark) .text-neutral-500 { color: #9ca3af; }
+    html:not(.dark) .border-dark-600 { border-color: #d1d5db; }
+    html:not(.dark) .border-dark-700 { border-color: #e5e7eb; }
+
+    /* Light mode - acento (emerald) + cores das outras trilhas no nav */
+    html:not(.dark) .text-emerald-400 { color: #059669; }
+    html:not(.dark) .bg-emerald-500\/20 { background-color: rgba(5, 150, 105, 0.12); }
+    html:not(.dark) .bg-emerald-500\/10 { background-color: rgba(5, 150, 105, 0.08); }
+    html:not(.dark) .border-emerald-500\/30 { border-color: rgba(5, 150, 105, 0.25); }
+    html:not(.dark) .hover\:bg-emerald-500\/30:hover { background-color: rgba(5, 150, 105, 0.18); }
+    html:not(.dark) .hover\:bg-emerald-500\/10:hover { background-color: rgba(5, 150, 105, 0.08); }
+    html:not(.dark) .hover\:text-emerald-400:hover { color: #059669; }
+    html:not(.dark) .text-emerald-300 { color: #047857; }
+    html:not(.dark) .hover\:text-blue-400:hover { color: #2563eb; }
+    html:not(.dark) .hover\:bg-blue-500\/10:hover { background-color: rgba(37, 99, 235, 0.08); }
+    html:not(.dark) .text-blue-400 { color: #2563eb; }
+    html:not(.dark) .bg-blue-500\/20 { background-color: rgba(37, 99, 235, 0.12); }
+    html:not(.dark) .bg-blue-900\/20 { background-color: rgba(37, 99, 235, 0.08); }
+    html:not(.dark) .border-blue-500\/30 { border-color: rgba(37, 99, 235, 0.25); }
+    html:not(.dark) .hover\:text-purple-400:hover { color: #7c3aed; }
+    html:not(.dark) .hover\:bg-purple-500\/10:hover { background-color: rgba(124, 58, 237, 0.08); }
+    html:not(.dark) .hover\:text-amber-400:hover { color: #6C67BD; }
+    html:not(.dark) .hover\:bg-amber-500\/10:hover { background-color: rgba(217, 119, 6, 0.08); }
+    html:not(.dark) .text-red-400 { color: #dc2626; }
+    html:not(.dark) .bg-red-900\/20 { background-color: rgba(220, 38, 38, 0.07); }
+    html:not(.dark) .border-red-500\/30 { border-color: rgba(220, 38, 38, 0.25); }
+    html:not(.dark) .bg-emerald-900\/20 { background-color: rgba(5, 150, 105, 0.08); }
+
+    /* Light mode - remove gradientes + cores especiais */
+    html:not(.dark) [class*="bg-gradient-to"] { background-image: none !important; }
+    html:not(.dark) .text-primary { color: #6C67BD; }
+    html:not(.dark) .bg-primary\/10 { background-color: rgba(108, 103, 189, 0.12); }
+    html:not(.dark) .border-primary\/40 { border-color: rgba(108, 103, 189, 0.35); }
+    html:not(.dark) .border-primary\/30 { border-color: rgba(108, 103, 189, 0.35); }
+    html:not(.dark) .text-sky-400 { color: #697B93; }
+    html:not(.dark) .text-yellow-400 { color: #6C67BD; }
+    html:not(.dark) .hover\:text-sky-300:hover { color: #697B93; }
+    html:not(.dark) .hover\:text-yellow-300:hover { color: #6C67BD; }
+    html:not(.dark) .bg-dark-900\/95 { background-color: rgba(255, 255, 255, 0.95); }
+
+    /* Dark mode - bordas suavizadas */
+    .dark .border-dark-600 { border-color: #374151; }
+    .dark .divide-dark-600 > :not([hidden]) ~ :not([hidden]) { border-color: #374151; }
+
+    /* TOC scrollspy active link */
+    .arckhe-toc-link.is-active, [data-arckhe-toc] a.is-active { color: #34d399; font-weight: 600; }
+    html:not(.dark) [data-arckhe-toc] a.is-active { color: #059669; }
+
+    @keyframes wf-pulse { 0%,100% { opacity:.55 } 50% { opacity:1 } }
+    @media (prefers-reduced-motion: no-preference) {
+      .wf-a { animation: wf-pulse 2.6s ease-in-out infinite; }
+      .wf-a:nth-child(2){animation-delay:.25s} .wf-a:nth-child(3){animation-delay:.5s}
+      .wf-a:nth-child(4){animation-delay:.75s} .wf-a:nth-child(5){animation-delay:1s}
+    }
+  </style>
+<link href="https://linnoff88-dev.github.io/arckhe-vibe-coding/curso/trilha1/modulo-1-2.html" hreflang="pt-BR" rel="alternate"/><link href="https://linnoff88-dev.github.io/arckhe-vibe-coding/en/curso/trilha1/modulo-1-2.html" hreflang="en" rel="alternate"/><link href="https://linnoff88-dev.github.io/arckhe-vibe-coding/es/curso/trilha1/modulo-1-2.html" hreflang="es" rel="alternate"/></head>
+<body class="bg-dark-900 text-neutral-100 min-h-screen"><div class="arckhe-lang" style="position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;gap:2px;padding:4px;border-radius:10px;background:rgba(12,12,16,.82);border:1px solid rgba(226,162,59,.45);font:600 12px/1 Sora,Inter,system-ui,sans-serif;backdrop-filter:blur(8px)" translate="no"><a href="../../../curso/trilha1/modulo-1-2.html" hreflang="pt-BR" style="padding:6px 8px;border-radius:7px;text-decoration:none;color:#e8e6e0">PT</a><a href="modulo-1-2.html" hreflang="en" style="padding:6px 8px;border-radius:7px;text-decoration:none;color:#0a0a14;background:#6C67BD">EN</a><a href="../../../es/curso/trilha1/modulo-1-2.html" hreflang="es" style="padding:6px 8px;border-radius:7px;text-decoration:none;color:#e8e6e0">ES</a></div>
+<a class="skip sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[60] focus:px-4 focus:py-2 focus:bg-emerald-600 focus:text-white focus:rounded-lg" href="#conteudo">Skip to content</a>
+<!-- NAVIGATION (T1 ativa) -->
+<nav class="sticky top-0 z-50 bg-dark-900/95 backdrop-blur-sm border-b border-dark-600">
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="flex justify-between items-center h-14">
+<div class="flex items-center space-x-4">
+<a class="flex items-center space-x-2 text-yellow-400 hover:text-yellow-300" href="../../index.html">
+<span class="text-2xl">⚡</span>
+<span class="font-bold text-lg hidden sm:inline">Vibe Coding</span>
+</a>
+<span class="text-neutral-600">|</span>
+<a class="text-sky-400 hover:text-sky-300 text-sm font-medium" href="https://linnoff88-dev.github.io/arckhe-vibe-coding" target="_blank">ARCKHÉ AI</a>
+</div>
+<div class="flex items-center space-x-1 sm:space-x-2">
+<a class="px-3 py-1.5 rounded-lg text-sm font-semibold text-emerald-400 bg-emerald-500/10" href="index.html">
+<span class="sm:hidden">T1</span><span class="hidden sm:inline">Fundamentals</span>
+</a>
+<a class="px-3 py-1.5 rounded-lg text-sm font-semibold text-neutral-400 hover:text-blue-400 hover:bg-blue-500/10 transition-colors" href="../trilha2/index.html">
+<span class="sm:hidden">T2</span><span class="hidden sm:inline">Domain</span>
+</a>
+<a class="px-3 py-1.5 rounded-lg text-sm font-semibold text-neutral-400 hover:text-purple-400 hover:bg-purple-500/10 transition-colors" href="../trilha3/index.html">
+<span class="sm:hidden">T3</span><span class="hidden sm:inline">Deploy</span>
+</a>
+<a class="px-3 py-1.5 rounded-lg text-sm font-semibold text-neutral-400 hover:text-amber-400 hover:bg-amber-500/10 transition-colors" href="../trilha4/index.html">
+<span class="sm:hidden">T4</span><span class="hidden sm:inline">Apps</span>
+</a>
+<button class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-neutral-300 hover:text-neutral-100 hover:bg-dark-700 transition-colors ml-1" data-arckhe-journey-open="" type="button">
+<span aria-hidden="true">◷</span><span>My journey</span>
+<span class="arckhe-journey-badge hidden" data-count="0" data-arckhe-journey-badge=""></span>
+</button>
+<button aria-label="Toggle light/dark theme" class="p-2 rounded-lg bg-dark-700 hover:bg-dark-600 transition-colors ml-1" id="theme-toggle">
+<svg class="hidden w-5 h-5 text-neutral-300" fill="currentColor" id="theme-toggle-dark-icon" viewbox="0 0 20 20">
+<path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
+</svg>
+<svg class="hidden w-5 h-5 text-neutral-300" fill="currentColor" id="theme-toggle-light-icon" viewbox="0 0 20 20">
+<path clip-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd"></path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+</nav>
+<!-- BREADCRUMB -->
+<nav aria-label="Navigation path" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+<div class="flex items-center space-x-2 text-sm text-neutral-400">
+<a class="hover:text-emerald-400" href="../../index.html">Start</a>
+<span>/</span>
+<a class="hover:text-emerald-400" href="index.html">Track 1</a>
+<span>/</span>
+<span class="text-emerald-400">Module 1.2</span>
+</div>
+</nav>
+<!-- HEADER DO MÓDULO -->
+<header class="bg-gradient-to-br from-emerald-900/30 via-dark-800 to-dark-800 py-12 border-b border-dark-600">
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+<span class="inline-block px-3 py-1 bg-emerald-500/20 text-emerald-400 text-xs font-semibold rounded-full mb-4">MODULE 1.2</span>
+<h3 class="text-2xl font-bold mb-4">🔄 The Complete Cycle: Plan → Build → Troubleshoot → Optimize</h3>
+<p class="text-lg text-neutral-400 max-w-3xl">The four-phase cycle, demonstrated end to end in an email support agent with RAG. You learn the permission modes, see the AI plan, build, debug, and optimize—and discover why <em>green ≠ correct</em>.</p>
+<div class="grid grid-cols-4 gap-4 mt-8 max-w-2xl">
+<div class="bg-dark-800/50 rounded-lg p-3 border border-dark-600">
+<div class="text-xl font-bold text-emerald-400">8</div>
+<div class="text-xs text-neutral-400">Topics</div>
+</div>
+<div class="bg-dark-800/50 rounded-lg p-3 border border-dark-600">
+<div class="text-xl font-bold text-emerald-400">~60</div>
+<div class="text-xs text-neutral-400">Minutes</div>
+</div>
+<div class="bg-dark-800/50 rounded-lg p-3 border border-dark-600">
+<div class="text-xl font-bold text-emerald-400">Basic</div>
+<div class="text-xs text-neutral-400">Level</div>
+</div>
+<div class="bg-dark-800/50 rounded-lg p-3 border border-dark-600">
+<div class="text-xl font-bold text-emerald-400">Build</div>
+<div class="text-xs text-neutral-400">Type</div>
+</div>
+</div>
+<div aria-label="Module 1.2 progress" aria-valuemax="100" aria-valuemin="0" class="mt-6 max-w-2xl" data-arckhe-meter="modulo:1-2" role="progressbar">
+<div class="flex items-center justify-between mb-1 text-sm">
+<span class="text-neutral-400">Module progress</span>
+<span class="text-emerald-400 font-semibold"><span data-arckhe-meter-pct="">0%</span> · <span data-arckhe-meter-frac="">0 of 8</span></span>
+</div>
+<div class="arckhe-bar h-2 rounded-full bg-dark-700 overflow-hidden"><div class="arckhe-bar__fill h-full bg-emerald-500 rounded-full" data-arckhe-meter-fill="" style="width:0%"></div></div>
+</div>
+</div>
+</header>
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:grid lg:grid-cols-[1fr_220px] lg:gap-10">
+<main class="min-w-0" id="conteudo">
+<!-- SVG FUTURISTA: o ciclo de 4 fases -->
+<section class="mb-12">
+<p class="text-neutral-300 mb-4 arckhe-prose leading-relaxed">Every conversational build follows the same four-phase cycle. You describe the result, the AI <strong class="text-emerald-400">plans</strong> and builds (<strong class="text-emerald-400">build</strong>); when something breaks, send the error back to it <strong class="text-emerald-400">debug</strong> (troubleshoot) and, finally, ask for improvements to <strong class="text-emerald-400">optimize</strong>. The diagram below shows the loop—and that it always returns to the plan.</p>
+<div class="rounded-2xl border border-emerald-500/30 bg-dark-900/40 p-3 sm:p-4 overflow-hidden mb-3">
+<svg aria-label="Four-phase cycle: Plan leads to Build, which leads to Troubleshoot, which leads to Optimize, and the real result feeds into a new Plan; the assistant coordinates n8n via the MCP server" class="w-full h-auto" role="img" viewbox="0 0 1000 250">
+<defs>
+<lineargradient id="m12-grad" x1="0" x2="1" y1="0" y2="1">
+<stop offset="0" stop-color="#34d399"></stop><stop offset="1" stop-color="#10b981"></stop>
+</lineargradient>
+<filter height="180%" id="m12-glow" width="180%" x="-40%" y="-40%">
+<fegaussianblur result="b" stddeviation="1.8"></fegaussianblur><femerge><femergenode in="b"></femergenode><femergenode in="SourceGraphic"></femergenode></femerge>
+</filter>
+<pattern height="32" id="m12-grid" patternunits="userSpaceOnUse" width="32">
+<circle cx="1.3" cy="1.3" fill="#10b981" opacity="0.12" r="1.3"></circle>
+</pattern>
+<marker id="m12-ah" markerheight="9" markerwidth="9" orient="auto" refx="6.5" refy="4.5"><path d="M0,0 L8,4.5 L0,9 L2.4,4.5 Z" fill="#34d399"></path></marker>
+<marker id="m12-ahc" markerheight="9" markerwidth="9" orient="auto" refx="6.5" refy="4.5"><path d="M0,0 L8,4.5 L0,9 L2.4,4.5 Z" fill="#697B93"></path></marker>
+</defs>
+<rect fill="url(#m12-grid)" height="250" width="1000" x="0" y="0"></rect>
+<!-- Fase 1: Plan (foco) -->
+<g filter="url(#m12-glow)"><rect class="wf-a" fill="#0e2018" height="76" rx="16" stroke="url(#m12-grad)" stroke-width="2.5" width="170" x="40" y="98"></rect></g>
+<text fill="#34d399" font-family="Inter,sans-serif" font-size="16" font-weight="600" text-anchor="middle" x="125" y="130">1 · Plan</text>
+<text fill="#9ee9c9" font-family="Inter,sans-serif" font-size="11" text-anchor="middle" x="125" y="152">research + plan</text>
+<!-- Fase 2: Build -->
+<g fill="none" opacity="0.6" stroke="#34d399" stroke-width="2"><path d="M210,136 L268,136" marker-end="url(#m12-ah)"></path></g>
+<rect class="wf-a" fill="#0e2018" height="76" rx="16" stroke="#34d399" stroke-width="2" width="170" x="268" y="98"></rect>
+<text fill="#9ee9c9" font-family="Inter,sans-serif" font-size="15" font-weight="600" text-anchor="middle" x="353" y="130">2 · Build</text>
+<text fill="#7fd6b3" font-family="Inter,sans-serif" font-size="11" text-anchor="middle" x="353" y="152">creates + validates nodes</text>
+<!-- Fase 3: Troubleshoot -->
+<g fill="none" opacity="0.6" stroke="#34d399" stroke-width="2"><path d="M438,136 L496,136" marker-end="url(#m12-ah)"></path></g>
+<rect class="wf-a" fill="#0e2018" height="76" rx="16" stroke="#34d399" stroke-width="2" width="190" x="496" y="98"></rect>
+<text fill="#9ee9c9" font-family="Inter,sans-serif" font-size="15" font-weight="600" text-anchor="middle" x="591" y="130">3 · Troubleshoot</text>
+<text fill="#7fd6b3" font-family="Inter,sans-serif" font-size="11" text-anchor="middle" x="591" y="152">error → fix</text>
+<!-- Fase 4: Optimize -->
+<g fill="none" opacity="0.6" stroke="#34d399" stroke-width="2"><path d="M686,136 L744,136" marker-end="url(#m12-ah)"></path></g>
+<rect class="wf-a" fill="#0e2018" height="76" rx="16" stroke="#34d399" stroke-width="2" width="190" x="744" y="98"></rect>
+<text fill="#9ee9c9" font-family="Inter,sans-serif" font-size="15" font-weight="600" text-anchor="middle" x="839" y="130">4 · Optimize</text>
+<text fill="#7fd6b3" font-family="Inter,sans-serif" font-size="11" text-anchor="middle" x="839" y="152">improvements in PT</text>
+<!-- Loop de retorno -->
+<g fill="none" opacity="0.55" stroke="#697B93" stroke-width="2"><path d="M839,174 C839,222 125,222 125,176" marker-end="url(#m12-ahc)"></path></g>
+<text fill="#9ad6ff" font-family="Inter,sans-serif" font-size="12" text-anchor="middle" x="500" y="240">the result feeds into a new plan—the cycle is iterative</text>
+<!-- MCP/n8n nota -->
+<rect fill="#0e1b26" height="34" rx="9" stroke="#697B93" stroke-width="1.6" width="380" x="40" y="36"></rect>
+<text fill="#bfe6ff" font-family="Inter,sans-serif" font-size="12" text-anchor="middle" x="230" y="58">the assistant coordinates everything via MCP server → n8n</text>
+</svg>
+</div>
+<p class="text-xs text-neutral-500">Illustrative diagram — conceptual recreation of the cycle, not a real screenshot.</p>
+</section>
+<!-- TÓPICO 1 -->
+<section class="mb-16" data-arckhe-topic="modulo-1-2#topico-1" id="topico-1">
+<div class="flex items-center justify-between gap-4 mb-6 flex-wrap">
+<div class="flex items-center space-x-4">
+<span class="flex items-center justify-center w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-xl">1</span>
+<h2 class="text-2xl font-bold">🔐 Permission modes &amp; Plan Mode</h2>
+</div>
+<button aria-pressed="false" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-dark-700 border border-dark-600 text-neutral-300 hover:bg-dark-600 transition-colors text-sm" data-arckhe-doubt-toggle="" type="button">
+<span aria-hidden="true">?</span><span>I have a question</span>
+</button>
+</div>
+<p class="text-neutral-300 mb-6 leading-relaxed arckhe-prose" data-arckhe-block="m1-2-t1-p1">
+<strong class="text-emerald-400">What it is:</strong> before the AI does anything, you choose the <strong class="text-emerald-400">permission mode</strong> — how much autonomy it has to edit files and run commands. The modes range from "ask before everything" to "skip all approvals". The <strong class="text-emerald-400">Plan Mode</strong> is the mode where it only plans: it researches, asks questions, and proposes, without changing anything until you approve.
+        </p>
+<div class="bg-gradient-to-br from-emerald-900/30 to-dark-800 rounded-xl border border-emerald-500/30 p-6 mb-6">
+<h3 class="text-lg font-semibold text-emerald-400 mb-3 flex items-center"><span class="mr-2">🧭</span> Why learn</h3>
+<p class="text-neutral-300 text-sm mb-3 arckhe-prose" data-arckhe-block="m1-2-t1-p2">The right mode balances speed and safety. Starting in Plan Mode ensures you always see the plan before the build; Bypass is faster, but you can’t see what the AI is doing—use it carefully, and never for potentially dangerous commands without understanding the risk.</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+<div class="bg-emerald-900/20 rounded-xl border border-emerald-500/30 p-6">
+<h4 class="font-bold text-emerald-400 mb-4">✓ When to use each mode</h4>
+<ul class="space-y-3 text-neutral-300 text-sm">
+<li class="flex items-start space-x-2"><span class="text-emerald-400">✓</span><span><strong>Plan Mode:</strong> whenever you’re about to start something new—just plan.</span></li>
+<li class="flex items-start space-x-2"><span class="text-emerald-400">✓</span><span><strong>Ask first:</strong> learns by observing each step.</span></li>
+<li class="flex items-start space-x-2"><span class="text-emerald-400">✓</span><span><strong>Automatic editing / Auto:</strong> when you already trust the workflow.</span></li>
+</ul>
+</div>
+<div class="bg-red-900/20 rounded-xl border border-red-500/30 p-6">
+<h4 class="font-bold text-red-400 mb-4">✗ Beware of the Bypass</h4>
+<ul class="space-y-3 text-neutral-300 text-sm">
+<li class="flex items-start space-x-2"><span class="text-red-400">✗</span><span>Bypass skips approval for potentially dangerous commands.</span></li>
+<li class="flex items-start space-x-2"><span class="text-red-400">✗</span><span>You stop seeing what the AI is doing.</span></li>
+<li class="flex items-start space-x-2"><span class="text-red-400">✗</span><span>Enable it only when you understand the build and want speed.</span></li>
+</ul>
+</div>
+</div>
+<div class="bg-primary/10 rounded-xl border border-primary/30 p-6 mb-6">
+<h3 class="text-lg font-semibold text-primary mb-2 flex items-center"><span class="mr-2">🎯</span> Practical tip</h3>
+<p class="text-neutral-300 text-sm">To enable Bypass, search for "bypass" in the settings (allow skipping permissions with care) and restart. But the golden rule still applies: <strong>always start in Plan Mode</strong> and only switch modes once you see the approved plan.</p>
+</div>
+<h3 class="text-lg font-bold mb-3">Key concepts</h3>
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-emerald-400 font-semibold text-sm mb-1">Plan Mode</div><p class="text-xs text-neutral-400">Only plans, doesn’t make changes.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-emerald-400 font-semibold text-sm mb-1">Ask first</div><p class="text-xs text-neutral-400">Approve each edit.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-emerald-400 font-semibold text-sm mb-1">Auto / Edit</div><p class="text-xs text-neutral-400">More autonomy.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-emerald-400 font-semibold text-sm mb-1">Bypass</div><p class="text-xs text-neutral-400">Skips approval — be careful.</p></div>
+</div>
+<div class="flex justify-start mt-6">
+<button aria-pressed="false" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/30 transition-colors" data-arckhe-read-toggle="" type="button">
+<span aria-hidden="true" class="arckhe-ico-todo">○</span><span aria-hidden="true" class="arckhe-ico-done hidden">●</span>
+<span class="arckhe-label-todo">Mark as read</span><span class="arckhe-label-done hidden">Read</span>
+</button>
+</div>
+</section>
+<!-- TÓPICO 2 -->
+<section class="mb-16" data-arckhe-topic="modulo-1-2#topico-2" id="topico-2">
+<div class="flex items-center justify-between gap-4 mb-6 flex-wrap">
+<div class="flex items-center space-x-4">
+<span class="flex items-center justify-center w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-xl">2</span>
+<h2 class="text-2xl font-bold">📋 Phase 1 — Plan</h2>
+</div>
+<button aria-pressed="false" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-dark-700 border border-dark-600 text-neutral-300 hover:bg-dark-600 transition-colors text-sm" data-arckhe-doubt-toggle="" type="button">
+<span aria-hidden="true">?</span><span>I have a question</span>
+</button>
+</div>
+<p class="text-neutral-300 mb-6 leading-relaxed arckhe-prose" data-arckhe-block="m1-2-t2-p1">
+<strong class="text-emerald-400">What it is:</strong> during the planning phase, the AI researches the relevant nodes and patterns, then <strong class="text-emerald-400">clarifying questions</strong> (which columns to record, extra actions such as labels or notifications) and then proposes a plan for you to <strong class="text-emerald-400">approve</strong>. Nothing is built before your approval.
+        </p>
+<div class="bg-gradient-to-br from-emerald-900/30 to-dark-800 rounded-xl border border-emerald-500/30 p-6 mb-6">
+<h3 class="text-lg font-semibold text-emerald-400 mb-3 flex items-center"><span class="mr-2">🧭</span> Why learn</h3>
+<p class="text-neutral-300 text-sm mb-3 arckhe-prose" data-arckhe-block="m1-2-t2-p2">The plan is your checkpoint: it’s where you correct course before a single line exists. Answering clarifying questions well determines the quality of everything that follows—it’s worth investing more here than fixing things at the end.</p>
+</div>
+<div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6">
+<div class="flex items-center gap-2 mb-3"><span class="w-3 h-3 rounded-full bg-red-400"></span><span class="w-3 h-3 rounded-full bg-yellow-400"></span><span class="w-3 h-3 rounded-full bg-emerald-400"></span><span class="text-xs text-neutral-500 ml-2">Prompt in Plan Mode (illustrative example)</span></div>
+<pre class="font-mono text-sm text-neutral-300 overflow-x-auto leading-relaxed">I need a workflow that monitors Gmail
+for emails with "urgent" in the subject
+and logs each one in a Google Sheets spreadsheet.
+
+<span class="text-emerald-400"># the AI responds with:</span>
+- questions: which columns? label? notification?
+- a plan with Gmail trigger → append row
+- the list of required credentials</pre>
+</div>
+<div class="bg-primary/10 rounded-xl border border-primary/30 p-6 mb-6">
+<h3 class="text-lg font-semibold text-primary mb-2 flex items-center"><span class="mr-2">🎯</span> Practical tip</h3>
+<p class="text-neutral-300 text-sm"><strong>Non-determinism is normal:</strong> the same prompt can generate different node names, structures, and layouts each time. Variation isn’t an error—don’t compare your screen pixel by pixel with someone else’s.</p>
+</div>
+<h3 class="text-lg font-bold mb-3">Key concepts</h3>
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-emerald-400 font-semibold text-sm mb-1">Research</div><p class="text-xs text-neutral-400">Finds nodes and patterns.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-emerald-400 font-semibold text-sm mb-1">Questions</div><p class="text-xs text-neutral-400">Clarify before acting.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-emerald-400 font-semibold text-sm mb-1">Approval</div><p class="text-xs text-neutral-400">You subscribe to the plan.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-emerald-400 font-semibold text-sm mb-1">Variation</div><p class="text-xs text-neutral-400">Non-deterministic output.</p></div>
+</div>
+<div class="flex justify-start mt-6">
+<button aria-pressed="false" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/30 transition-colors" data-arckhe-read-toggle="" type="button">
+<span aria-hidden="true" class="arckhe-ico-todo">○</span><span aria-hidden="true" class="arckhe-ico-done hidden">●</span>
+<span class="arckhe-label-todo">Mark as read</span><span class="arckhe-label-done hidden">Read</span>
+</button>
+</div>
+</section>
+<!-- TÓPICO 3 -->
+<section class="mb-16" data-arckhe-topic="modulo-1-2#topico-3" id="topico-3">
+<div class="flex items-center justify-between gap-4 mb-6 flex-wrap">
+<div class="flex items-center space-x-4">
+<span class="flex items-center justify-center w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-xl">3</span>
+<h2 class="text-2xl font-bold">🏗️ Phase 2 — Build</h2>
+</div>
+<button aria-pressed="false" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-dark-700 border border-dark-600 text-neutral-300 hover:bg-dark-600 transition-colors text-sm" data-arckhe-doubt-toggle="" type="button">
+<span aria-hidden="true">?</span><span>I have a question</span>
+</button>
+</div>
+<p class="text-neutral-300 mb-6 leading-relaxed arckhe-prose" data-arckhe-block="m1-2-t3-p1">
+<strong class="text-emerald-400">What it is:</strong> once the plan is approved, the AI <strong class="text-emerald-400">creates and validates the nodes</strong> in n8n, automatically fixing validation issues. In the example, it builds a Gmail trigger connected to a Google Sheets “append row” node. But there are things it <strong class="text-emerald-400">doesn’t do</strong> by you.
+        </p>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+<div class="bg-emerald-900/20 rounded-xl border border-emerald-500/30 p-6">
+<h4 class="font-bold text-emerald-400 mb-4">✓ What the AI does</h4>
+<ul class="space-y-3 text-neutral-300 text-sm">
+<li class="flex items-start space-x-2"><span class="text-emerald-400">✓</span><span>Creates the nodes and connects the workflow structure.</span></li>
+<li class="flex items-start space-x-2"><span class="text-emerald-400">✓</span><span>Validates the configuration and automatically fixes validation errors.</span></li>
+<li class="flex items-start space-x-2"><span class="text-emerald-400">✓</span><span>Reports that credentials need to be configured manually.</span></li>
+</ul>
+</div>
+<div class="bg-red-900/20 rounded-xl border border-red-500/30 p-6">
+<h4 class="font-bold text-red-400 mb-4">✗ What AI Does NOT Do</h4>
+<ul class="space-y-3 text-neutral-300 text-sm">
+<li class="flex items-start space-x-2"><span class="text-red-400">✗</span><span>Configure OAuth credentials (Gmail, Sheets).</span></li>
+<li class="flex items-start space-x-2"><span class="text-red-400">✗</span><span>Create the destination spreadsheet in your Google account.</span></li>
+<li class="flex items-start space-x-2"><span class="text-red-400">✗</span><span>Map the field values (from, subject, snippet, ID, date).</span></li>
+</ul>
+</div>
+</div>
+<div class="bg-blue-900/20 rounded-xl border border-blue-500/30 p-6 mb-6">
+<h3 class="text-lg font-semibold text-blue-400 mb-3 flex items-center"><span class="mr-2">🧭</span> Why learn</h3>
+<p class="text-neutral-300 text-sm arckhe-prose" data-arckhe-block="m1-2-t3-p2">Knowing the boundary between "what the AI builds" and "what requires manual work" avoids frustration: you won't wait for the AI to perform an OAuth login that only you can do. The build delivers the structure; you connect the accounts and create the destination.</p>
+</div>
+<h3 class="text-lg font-bold mb-3">Key concepts</h3>
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-emerald-400 font-semibold text-sm mb-1">Creates nodes</div><p class="text-xs text-neutral-400">Builds the workflow.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-emerald-400 font-semibold text-sm mb-1">Validate</div><p class="text-xs text-neutral-400">Auto-corrects config.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-emerald-400 font-semibold text-sm mb-1">Gmail → Sheets</div><p class="text-xs text-neutral-400">Trigger + append row.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-emerald-400 font-semibold text-sm mb-1">Limit</div><p class="text-xs text-neutral-400">Credentials are manual.</p></div>
+</div>
+<div class="flex justify-start mt-6">
+<button aria-pressed="false" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/30 transition-colors" data-arckhe-read-toggle="" type="button">
+<span aria-hidden="true" class="arckhe-ico-todo">○</span><span aria-hidden="true" class="arckhe-ico-done hidden">●</span>
+<span class="arckhe-label-todo">Mark as read</span><span class="arckhe-label-done hidden">Read</span>
+</button>
+</div>
+</section>
+<!-- TÓPICO 4 -->
+<section class="mb-16" data-arckhe-topic="modulo-1-2#topico-4" id="topico-4">
+<div class="flex items-center justify-between gap-4 mb-6 flex-wrap">
+<div class="flex items-center space-x-4">
+<span class="flex items-center justify-center w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-xl">4</span>
+<h2 class="text-2xl font-bold">🔑 OAuth credentials &amp; keys</h2>
+</div>
+<button aria-pressed="false" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-dark-700 border border-dark-600 text-neutral-300 hover:bg-dark-600 transition-colors text-sm" data-arckhe-doubt-toggle="" type="button">
+<span aria-hidden="true">?</span><span>I have a question</span>
+</button>
+</div>
+<p class="text-neutral-300 mb-6 leading-relaxed arckhe-prose" data-arckhe-block="m1-2-t4-p1">
+<strong class="text-emerald-400">What it is:</strong> securely connect the accounts the workflow uses. Gmail and Google Sheets are connected through <strong class="text-emerald-400">OAuth2</strong> (you sign in with your Google account); OpenAI is accessed through <strong class="text-emerald-400">API key</strong> (a secret key you generate in the dashboard). It's the most important manual step in the build.
+        </p>
+<h3 class="text-xl font-bold mb-4">Credentials walkthrough</h3>
+<div class="space-y-6 mb-6">
+<div class="flex items-start space-x-4">
+<div class="flex-shrink-0 w-10 h-10 rounded-full bg-emerald-500/20 flex items-center justify-center"><span class="text-emerald-400 font-bold">1</span></div>
+<div class="flex-1 bg-dark-800 rounded-xl p-5 border border-dark-600">
+<h4 class="font-semibold mb-1">OAuth2 in Gmail and Sheets</h4>
+<p class="text-neutral-300 text-sm">In the node, choose “Create new credential” → OAuth2 → sign in with Google. Use a <strong>same account</strong> where you'll create the destination spreadsheet.</p>
+</div>
+</div>
+<div class="flex items-start space-x-4">
+<div class="flex-shrink-0 w-10 h-10 rounded-full bg-emerald-500/20 flex items-center justify-center"><span class="text-emerald-400 font-bold">2</span></div>
+<div class="flex-1 bg-dark-800 rounded-xl p-5 border border-dark-600">
+<h4 class="font-semibold mb-1">OpenAI API key</h4>
+<p class="text-neutral-300 text-sm">In the OpenAI dashboard, under “API keys,” create a secret key, give it a descriptive name, and copy it right away—it appears <strong>only once</strong>. Paste it into the node as a new credential.</p>
+</div>
+</div>
+<div class="flex items-start space-x-4">
+<div class="flex-shrink-0 w-10 h-10 rounded-full bg-emerald-500/20 flex items-center justify-center"><span class="text-emerald-400 font-bold">3</span></div>
+<div class="flex-1 bg-dark-800 rounded-xl p-5 border border-dark-600">
+<h4 class="font-semibold mb-1">Treat as sensitive data</h4>
+<p class="text-neutral-300 text-sm">Treat the key like a credit card: anyone with access can spend your tokens. Keep a secure copy (digital + physical).</p>
+</div>
+</div>
+</div>
+<div class="bg-red-900/20 rounded-xl border border-red-500/30 p-6 mb-6">
+<h3 class="text-lg font-semibold text-red-400 mb-3 flex items-center"><span class="mr-2">⚠️</span> Why learn — and the trap</h3>
+<ul class="space-y-2 text-neutral-300 text-sm">
+<li class="flex items-start space-x-2"><span class="text-red-400">✗</span><span>The OpenAI key is shown only once—if you don't copy it, generate another.</span></li>
+<li class="flex items-start space-x-2"><span class="text-red-400">✗</span><span>Never paste credentials into the chat—a leaked key can be abused.</span></li>
+<li class="flex items-start space-x-2"><span class="text-red-400">✗</span><span>Authorizing with the “wrong” account creates the spreadsheet that the AI can’t see.</span></li>
+</ul>
+</div>
+<h3 class="text-lg font-bold mb-3">Key concepts</h3>
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-emerald-400 font-semibold text-sm mb-1">OAuth2</div><p class="text-xs text-neutral-400">Gmail/Sheets login.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-emerald-400 font-semibold text-sm mb-1">API key</div><p class="text-xs text-neutral-400">OpenAI secret key.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-emerald-400 font-semibold text-sm mb-1">Shows 1×</div><p class="text-xs text-neutral-400">Copy it during creation.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-emerald-400 font-semibold text-sm mb-1">Same account</div><p class="text-xs text-neutral-400">A spreadsheet the AI can see.</p></div>
+</div>
+<div class="flex justify-start mt-6">
+<button aria-pressed="false" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/30 transition-colors" data-arckhe-read-toggle="" type="button">
+<span aria-hidden="true" class="arckhe-ico-todo">○</span><span aria-hidden="true" class="arckhe-ico-done hidden">●</span>
+<span class="arckhe-label-todo">Mark as read</span><span class="arckhe-label-done hidden">Read</span>
+</button>
+</div>
+</section>
+<!-- TÓPICO 5 -->
+<section class="mb-16" data-arckhe-topic="modulo-1-2#topico-5" id="topico-5">
+<div class="flex items-center justify-between gap-4 mb-6 flex-wrap">
+<div class="flex items-center space-x-4">
+<span class="flex items-center justify-center w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-xl">5</span>
+<h2 class="text-2xl font-bold">🔧 Phase 3 — Troubleshoot</h2>
+</div>
+<button aria-pressed="false" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-dark-700 border border-dark-600 text-neutral-300 hover:bg-dark-600 transition-colors text-sm" data-arckhe-doubt-toggle="" type="button">
+<span aria-hidden="true">?</span><span>I have a question</span>
+</button>
+</div>
+<p class="text-neutral-300 mb-6 leading-relaxed arckhe-prose" data-arckhe-block="m1-2-t5-p1">
+<strong class="text-emerald-400">What it is:</strong> the debugging phase is simple and powerful—you <strong class="text-emerald-400">returns the error message</strong> for the AI, along with the node location, and it diagnoses and fixes it. You don’t have to decipher the error alone; the AI reads it, understands the cause, and applies the fix.
+        </p>
+<div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6">
+<div class="flex items-center gap-2 mb-3"><span class="w-3 h-3 rounded-full bg-red-400"></span><span class="w-3 h-3 rounded-full bg-yellow-400"></span><span class="w-3 h-3 rounded-full bg-emerald-400"></span><span class="text-xs text-neutral-500 ml-2">Debugging loop (illustrative example)</span></div>
+<pre class="font-mono text-sm text-neutral-300 overflow-x-auto leading-relaxed"><span class="text-red-400"># erro no nó:</span> "intervalo inválido: 14 horas"
+<span class="text-emerald-400"># você cola o erro de volta no chat ↓</span>
+"Deu este erro no gatilho do Gmail: ..."
+
+<span class="text-emerald-400"># a IA diagnostica e corrige:</span>
+- troca o intervalo por uma expressão cron */5
+- explica por que o formato anterior falhou</pre>
+</div>
+<div class="bg-gradient-to-br from-emerald-900/30 to-dark-800 rounded-xl border border-emerald-500/30 p-6 mb-6">
+<h3 class="text-lg font-semibold text-emerald-400 mb-3 flex items-center"><span class="mr-2">🧭</span> Why learn</h3>
+<p class="text-neutral-300 text-sm arckhe-prose" data-arckhe-block="m1-2-t5-p2">Debugging through conversation changes your relationship with errors: they stop being blockers and become input. Always provide the error <strong>and the node location</strong> — the more context, the more accurate the fix. After each fix, reload n8n before testing again.</p>
+</div>
+<div class="bg-primary/10 rounded-xl border border-primary/30 p-6 mb-6">
+<h3 class="text-lg font-semibold text-primary mb-2 flex items-center"><span class="mr-2">🎯</span> Practical tip</h3>
+<p class="text-neutral-300 text-sm">Some node settings only accept specific formats. The Gmail trigger, for example, only accepts “every minute” or a cron expression — so a request for “5 minutes” is resolved as cron (<code class="font-mono text-primary">*/5</code>).</p>
+</div>
+<h3 class="text-lg font-bold mb-3">Key concepts</h3>
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-emerald-400 font-semibold text-sm mb-1">Paste the error</div><p class="text-xs text-neutral-400">Message + node.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-emerald-400 font-semibold text-sm mb-1">Diagnosis</div><p class="text-xs text-neutral-400">The AI finds the cause.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-emerald-400 font-semibold text-sm mb-1">Cron</div><p class="text-xs text-neutral-400">Specific format.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-emerald-400 font-semibold text-sm mb-1">Reload</div><p class="text-xs text-neutral-400">Before testing again.</p></div>
+</div>
+<div class="flex justify-start mt-6">
+<button aria-pressed="false" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/30 transition-colors" data-arckhe-read-toggle="" type="button">
+<span aria-hidden="true" class="arckhe-ico-todo">○</span><span aria-hidden="true" class="arckhe-ico-done hidden">●</span>
+<span class="arckhe-label-todo">Mark as read</span><span class="arckhe-label-done hidden">Read</span>
+</button>
+</div>
+</section>
+<!-- TÓPICO 6 -->
+<section class="mb-16" data-arckhe-topic="modulo-1-2#topico-6" id="topico-6">
+<div class="flex items-center justify-between gap-4 mb-6 flex-wrap">
+<div class="flex items-center space-x-4">
+<span class="flex items-center justify-center w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-xl">6</span>
+<h2 class="text-2xl font-bold">⚡ Phase 4 — Optimize</h2>
+</div>
+<button aria-pressed="false" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-dark-700 border border-dark-600 text-neutral-300 hover:bg-dark-600 transition-colors text-sm" data-arckhe-doubt-toggle="" type="button">
+<span aria-hidden="true">?</span><span>I have a question</span>
+</button>
+</div>
+<p class="text-neutral-300 mb-6 leading-relaxed arckhe-prose" data-arckhe-block="m1-2-t6-p1">
+<strong class="text-emerald-400">What it is:</strong> with the workflow working, you ask for improvements in <strong class="text-emerald-400">natural language</strong> — for example, "change the polling interval to every 5 minutes". The AI applies the change; if it runs into an invalid format, that becomes another troubleshooting round. Optimizing simply means continuing the conversation.
+        </p>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+<div class="bg-emerald-900/20 rounded-xl border border-emerald-500/30 p-6">
+<h4 class="font-bold text-emerald-400 mb-4">✓ Ask in natural language</h4>
+<ul class="space-y-3 text-neutral-300 text-sm">
+<li class="flex items-start space-x-2"><span class="text-emerald-400">✓</span><span>“Check Gmail every 5 minutes instead of 10.”</span></li>
+<li class="flex items-start space-x-2"><span class="text-emerald-400">✓</span><span>“Add a label to emails that have already been processed.”</span></li>
+<li class="flex items-start space-x-2"><span class="text-emerald-400">✓</span><span>“Include the received date in the spreadsheet.”</span></li>
+</ul>
+</div>
+<div class="bg-red-900/20 rounded-xl border border-red-500/30 p-6">
+<h4 class="font-bold text-red-400 mb-4">✗ Don’t Micromanage</h4>
+<ul class="space-y-3 text-neutral-300 text-sm">
+<li class="flex items-start space-x-2"><span class="text-red-400">✗</span><span>Edit the cron expression manually inside the node.</span></li>
+<li class="flex items-start space-x-2"><span class="text-red-400">✗</span><span>Rebuild the workflow from scratch because of a small change.</span></li>
+<li class="flex items-start space-x-2"><span class="text-red-400">✗</span><span>Make multiple changes at once without testing.</span></li>
+</ul>
+</div>
+</div>
+<div class="bg-blue-900/20 rounded-xl border border-blue-500/30 p-6 mb-6">
+<h3 class="text-lg font-semibold text-blue-400 mb-3 flex items-center"><span class="mr-2">🧭</span> Why learn</h3>
+<p class="text-neutral-300 text-sm arckhe-prose" data-arckhe-block="m1-2-t6-p2">The optimization phase closes the loop, but the loop never "ends": each improvement can reveal a new error to debug or a new adjustment to plan. Thinking in loops—and not in straight lines—is what separates a toy build from a workflow that evolves.</p>
+</div>
+<h3 class="text-lg font-bold mb-3">Key concepts</h3>
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-emerald-400 font-semibold text-sm mb-1">In PT</div><p class="text-xs text-neutral-400">Ask for the improvement.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-emerald-400 font-semibold text-sm mb-1">One at a time</div><p class="text-xs text-neutral-400">Test between changes.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-emerald-400 font-semibold text-sm mb-1">Turns into a loop</div><p class="text-xs text-neutral-400">You can reopen troubleshooting.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-emerald-400 font-semibold text-sm mb-1">Iterative</div><p class="text-xs text-neutral-400">The cycle doesn’t end.</p></div>
+</div>
+<div class="flex justify-start mt-6">
+<button aria-pressed="false" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/30 transition-colors" data-arckhe-read-toggle="" type="button">
+<span aria-hidden="true" class="arckhe-ico-todo">○</span><span aria-hidden="true" class="arckhe-ico-done hidden">●</span>
+<span class="arckhe-label-todo">Mark as read</span><span class="arckhe-label-done hidden">Read</span>
+</button>
+</div>
+</section>
+<!-- TÓPICO 7 -->
+<section class="mb-16" data-arckhe-topic="modulo-1-2#topico-7" id="topico-7">
+<div class="flex items-center justify-between gap-4 mb-6 flex-wrap">
+<div class="flex items-center space-x-4">
+<span class="flex items-center justify-center w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-xl">7</span>
+<h2 class="text-2xl font-bold">📨 Project Guide: Support Agent (RAG)</h2>
+</div>
+<button aria-pressed="false" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-dark-700 border border-dark-600 text-neutral-300 hover:bg-dark-600 transition-colors text-sm" data-arckhe-doubt-toggle="" type="button">
+<span aria-hidden="true">?</span><span>I have a question</span>
+</button>
+</div>
+<p class="text-neutral-300 mb-6 leading-relaxed arckhe-prose" data-arckhe-block="m1-2-t7-p1">
+<strong class="text-emerald-400">What it is:</strong> the guide project for this module is a <strong class="text-emerald-400">email support agent with RAG</strong> — it reads policy documents in PDF, identifies support questions, and drafts well-supported responses for human review. The architecture has two workflows: one indexes the knowledge, and the other responds to emails.
+        </p>
+<div class="bg-gradient-to-br from-emerald-900/30 to-dark-800 rounded-xl border border-emerald-500/30 p-6 mb-6">
+<h3 class="text-lg font-semibold text-emerald-400 mb-3 flex items-center"><span class="mr-2">🧱</span> The two workflows</h3>
+<ul class="space-y-2 text-neutral-300 text-sm">
+<li class="flex items-start space-x-2"><span class="text-emerald-400 mt-1">•</span><span><strong>Database indexer:</strong> manual trigger → code node (document text) → in-memory vector store with OpenAI embeddings.</span></li>
+<li class="flex items-start space-x-2"><span class="text-emerald-400 mt-1">•</span><span><strong>Support agent:</strong> Gmail trigger (every 15 min, unread only) → text classifier → OpenAI model → AI agent with the vector store tool → Gmail draft.</span></li>
+</ul>
+</div>
+<div class="bg-blue-900/20 rounded-xl border border-blue-500/30 p-6 mb-6">
+<h3 class="text-lg font-semibold text-blue-400 mb-3 flex items-center"><span class="mr-2">🧭</span> Why learn — system prompt vs. vector store</h3>
+<p class="text-neutral-300 text-sm mb-3 arckhe-prose" data-arckhe-block="m1-2-t7-p2">An architectural decision shows up right in the plan: embed the documents in the <strong>system prompt</strong> (simpler and cheaper for short texts) or use a <strong>vector store / RAG</strong> (scalable, retrieves only the relevant passages, better as you grow). Here we chose the vector store for scalability.</p>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+<div class="bg-dark-800/60 rounded-lg p-3 border border-dark-600"><strong class="text-blue-400">System prompt</strong><p class="text-xs text-neutral-400 mt-1">Embed the text directly. Simple, inexpensive, great for small docs.</p></div>
+<div class="bg-dark-800/60 rounded-lg p-3 border border-dark-600"><strong class="text-emerald-400">Vector store (RAG)</strong><p class="text-xs text-neutral-400 mt-1">Searches only for relevant passages. Scales and reduces context costs.</p></div>
+</div>
+</div>
+<div class="bg-primary/10 rounded-xl border border-primary/30 p-6 mb-6">
+<h3 class="text-lg font-semibold text-primary mb-2 flex items-center"><span class="mr-2">🎯</span> Practical tip</h3>
+<p class="text-neutral-300 text-sm"><strong>Execution order matters:</strong> run the indexer workflow <strong>once</strong> manually to populate the vector store; only then enable the support agent. Put the PDFs in the project folder and reference them by tag in the prompt so the AI can read them.</p>
+</div>
+<h3 class="text-lg font-bold mb-3">Key concepts</h3>
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-emerald-400 font-semibold text-sm mb-1">RAG</div><p class="text-xs text-neutral-400">Responds based on docs.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-emerald-400 font-semibold text-sm mb-1">Classifier</div><p class="text-xs text-neutral-400">Support vs. irrelevant.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-emerald-400 font-semibold text-sm mb-1">Vector store</div><p class="text-xs text-neutral-400">Semantic search.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-emerald-400 font-semibold text-sm mb-1">Draft</div><p class="text-xs text-neutral-400">Human review first.</p></div>
+</div>
+<div class="flex justify-start mt-6">
+<button aria-pressed="false" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/30 transition-colors" data-arckhe-read-toggle="" type="button">
+<span aria-hidden="true" class="arckhe-ico-todo">○</span><span aria-hidden="true" class="arckhe-ico-done hidden">●</span>
+<span class="arckhe-label-todo">Mark as read</span><span class="arckhe-label-done hidden">Read</span>
+</button>
+</div>
+</section>
+<!-- TÓPICO 8 -->
+<section class="mb-16" data-arckhe-topic="modulo-1-2#topico-8" id="topico-8">
+<div class="flex items-center justify-between gap-4 mb-6 flex-wrap">
+<div class="flex items-center space-x-4">
+<span class="flex items-center justify-center w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-xl">8</span>
+<h2 class="text-2xl font-bold">🧪 Verification &amp; Testing</h2>
+</div>
+<button aria-pressed="false" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-dark-700 border border-dark-600 text-neutral-300 hover:bg-dark-600 transition-colors text-sm" data-arckhe-doubt-toggle="" type="button">
+<span aria-hidden="true">?</span><span>I have a question</span>
+</button>
+</div>
+<p class="text-neutral-300 mb-6 leading-relaxed arckhe-prose" data-arckhe-block="m1-2-t8-p1">
+<strong class="text-emerald-400">What it is:</strong> before trusting the agent, you run a <strong class="text-emerald-400">visual checklist</strong> and test <strong class="text-emerald-400">real-world scenarios</strong>. The golden rule: <strong class="text-red-400">green ≠ correct</strong> — an error-free run doesn’t prove the answer is correct. The best agent is the one that <strong>refuses to make things up</strong> what you don’t know.
+        </p>
+<h3 class="text-xl font-bold mb-4">Real test scenarios</h3>
+<div class="space-y-6 mb-6">
+<div class="flex items-start space-x-4">
+<div class="flex-shrink-0 w-10 h-10 rounded-full bg-emerald-500/20 flex items-center justify-center"><span class="text-emerald-400 font-bold">1</span></div>
+<div class="flex-1 bg-dark-800 rounded-xl p-5 border border-dark-600">
+<h4 class="font-semibold mb-1">Return question</h4>
+<p class="text-neutral-400 text-sm mb-1">“I bought a laptop 3 weeks ago; I’ve already opened it.”</p>
+<p class="text-neutral-300 text-sm">The draft must correctly state the 30-day window and the restocking fee. Check the numbers (30 days, not "one year").</p>
+</div>
+</div>
+<div class="flex items-start space-x-4">
+<div class="flex-shrink-0 w-10 h-10 rounded-full bg-emerald-500/20 flex items-center justify-center"><span class="text-emerald-400 font-bold">2</span></div>
+<div class="flex-1 bg-dark-800 rounded-xl p-5 border border-dark-600">
+<h4 class="font-semibold mb-1">Warranty question</h4>
+<p class="text-neutral-400 text-sm mb-1">“The TV broke after 8 months.”</p>
+<p class="text-neutral-300 text-sm">The draft must mention the manufacturer's one-year warranty—exactly as stated in the policy PDF.</p>
+</div>
+</div>
+<div class="flex items-start space-x-4">
+<div class="flex-shrink-0 w-10 h-10 rounded-full bg-emerald-500/20 flex items-center justify-center"><span class="text-emerald-400 font-bold">3</span></div>
+<div class="flex-1 bg-dark-800 rounded-xl p-5 border border-dark-600">
+<h4 class="font-semibold mb-1">Out of scope (store hours)</h4>
+<p class="text-neutral-400 text-sm mb-1">“What time does the store open?”</p>
+<p class="text-neutral-300 text-sm">The agent should honestly say that <strong>doesn’t have that information</strong>, instead of making things up—a sign that it uses only the provided PDFs.</p>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+<div class="bg-emerald-900/20 rounded-xl border border-emerald-500/30 p-6">
+<h4 class="font-bold text-emerald-400 mb-4">✓ Test-by-test checklist</h4>
+<ul class="space-y-3 text-neutral-300 text-sm">
+<li class="flex items-start space-x-2"><span class="text-emerald-400">✓</span><span>Email received → classified as support.</span></li>
+<li class="flex items-start space-x-2"><span class="text-emerald-400">✓</span><span>Correct policy found in the vector store.</span></li>
+<li class="flex items-start space-x-2"><span class="text-emerald-400">✓</span><span>Precise draft generated and visible in the Drafts folder.</span></li>
+</ul>
+</div>
+<div class="bg-red-900/20 rounded-xl border border-red-500/30 p-6">
+<h4 class="font-bold text-red-400 mb-4">✗ Warning Signs</h4>
+<ul class="space-y-3 text-neutral-300 text-sm">
+<li class="flex items-start space-x-2"><span class="text-red-400">✗</span><span>Workflow is “green,” but the number in the response is wrong.</span></li>
+<li class="flex items-start space-x-2"><span class="text-red-400">✗</span><span>The agent makes up a store schedule that doesn’t exist in the PDFs.</span></li>
+<li class="flex items-start space-x-2"><span class="text-red-400">✗</span><span>Non-support email generating a draft (it should stop).</span></li>
+</ul>
+</div>
+</div>
+<div class="bg-blue-900/20 rounded-xl border border-blue-500/30 p-6 mb-6">
+<h3 class="text-lg font-semibold text-blue-400 mb-3 flex items-center"><span class="mr-2">🧭</span> Why learn</h3>
+<p class="text-neutral-300 text-sm arckhe-prose" data-arckhe-block="m1-2-t8-p2">Testing with real scenarios is what turns “seems to work” into “works.” Refusing to hallucinate is a <strong>desired result</strong>, not a bug—and gray-area questions (like store hours) reveal where you need to decide the scope of your own agent.</p>
+</div>
+<!-- Checagem leve opcional -->
+<div class="arckhe-check mt-8 bg-dark-800 border border-dark-600 rounded-xl p-6" data-arckhe-check="modulo-1-2#q1">
+<p class="arckhe-check__q font-medium mb-4">Self-healing (optional): the workflow ran without any errors (everything was “green”). Does that guarantee the answer is correct?</p>
+<div class="arckhe-check-options arckhe-check__options space-y-2">
+<button class="arckhe-check__option block w-full text-left px-4 py-2 rounded-lg bg-dark-700 border border-dark-600 hover:bg-dark-600 transition-colors text-sm" data-arckhe-check-option="0" type="button">Yes—if it’s green, the output is correct.</button>
+<button class="arckhe-check__option block w-full text-left px-4 py-2 rounded-lg bg-dark-700 border border-dark-600 hover:bg-dark-600 transition-colors text-sm" data-arckhe-check-option="1" type="button">No—green ≠ correct; you need to check the actual output against the documents.</button>
+<button class="arckhe-check__option block w-full text-left px-4 py-2 rounded-lg bg-dark-700 border border-dark-600 hover:bg-dark-600 transition-colors text-sm" data-arckhe-check-option="2" type="button">Only if the email was classified as support.</button>
+</div>
+<div aria-live="polite" class="mt-4 text-sm" data-arckhe-check-feedback="" role="status"></div>
+</div>
+<div class="flex justify-start mt-8">
+<button aria-pressed="false" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/30 transition-colors" data-arckhe-read-toggle="" type="button">
+<span aria-hidden="true" class="arckhe-ico-todo">○</span><span aria-hidden="true" class="arckhe-ico-done hidden">●</span>
+<span class="arckhe-label-todo">Mark as read</span><span class="arckhe-label-done hidden">Read</span>
+</button>
+</div>
+</section>
+<!-- RESUMO -->
+<section class="mb-8">
+<div class="bg-gradient-to-br from-emerald-900/40 via-dark-800 to-dark-800 rounded-xl border border-emerald-500/30 p-8">
+<h2 class="text-2xl font-bold mb-6 flex items-center"><span class="mr-3">📌</span> Module Summary</h2>
+<div class="space-y-4 mb-8">
+<div class="flex items-start space-x-3"><span class="text-emerald-400 mt-1">✓</span><div><strong class="text-neutral-100">Permission modes &amp; Plan Mode</strong><span class="text-neutral-400"> — always start by planning; Bypass speeds things up but leaves you blind.</span></div></div>
+<div class="flex items-start space-x-3"><span class="text-emerald-400 mt-1">✓</span><div><strong class="text-neutral-100">Plan → Build</strong><span class="text-neutral-400"> — the AI researches, asks questions, and proposes; then creates and validates the nodes.</span></div></div>
+<div class="flex items-start space-x-3"><span class="text-emerald-400 mt-1">✓</span><div><strong class="text-neutral-100">Credentials</strong><span class="text-neutral-400"> — OAuth2 (Gmail/Sheets) and API key (OpenAI); only in the right place.</span></div></div>
+<div class="flex items-start space-x-3"><span class="text-emerald-400 mt-1">✓</span><div><strong class="text-neutral-100">Troubleshoot → Optimize</strong><span class="text-neutral-400"> — send the error back to the AI; ask for improvements in natural language.</span></div></div>
+<div class="flex items-start space-x-3"><span class="text-emerald-400 mt-1">✓</span><div><strong class="text-neutral-100">RAG project + tests</strong><span class="text-neutral-400"> — support agent in two workflows; green ≠ correct.</span></div></div>
+</div>
+<div class="bg-dark-800/50 rounded-lg p-4 mb-8">
+<h3 class="font-semibold text-emerald-400 mb-2">Next Module:</h3>
+<p class="text-neutral-300">1.3 — From “It Works” to “It Works Well”: Enhancement</p>
+</div>
+<div class="flex flex-col sm:flex-row gap-4">
+<a class="flex-1 text-center px-6 py-3 bg-dark-700 text-neutral-300 rounded-lg font-semibold hover:bg-dark-600 transition-colors" href="modulo-1-1.html">← Previous Module</a>
+<a class="flex-1 text-center px-6 py-3 bg-emerald-600 text-white rounded-lg font-semibold hover:bg-emerald-500 transition-colors" href="modulo-1-3.html">Next Module →</a>
+</div>
+</div>
+</section>
+</main>
+<!-- TOC sticky + scrollspy -->
+<aside class="hidden lg:block">
+<nav aria-label="Page index" class="sticky top-24 self-start" data-arckhe-toc="">
+<p class="text-sm text-neutral-400 mb-3">Section <span data-arckhe-section-counter=""><span class="arckhe-toc-pos">1</span> of <span class="arckhe-toc-total">8</span></span></p>
+<ol class="space-y-1.5 text-sm">
+<li><a class="arckhe-toc-link text-neutral-400 hover:text-emerald-400 block" href="#topico-1">1. Permission Modes &amp; Plan Mode</a></li>
+<li><a class="arckhe-toc-link text-neutral-400 hover:text-emerald-400 block" href="#topico-2">2. Phase 1 — Plan</a></li>
+<li><a class="arckhe-toc-link text-neutral-400 hover:text-emerald-400 block" href="#topico-3">3. Phase 2 — Build</a></li>
+<li><a class="arckhe-toc-link text-neutral-400 hover:text-emerald-400 block" href="#topico-4">4. OAuth credentials &amp; keys</a></li>
+<li><a class="arckhe-toc-link text-neutral-400 hover:text-emerald-400 block" href="#topico-5">5. Phase 3 — Troubleshoot</a></li>
+<li><a class="arckhe-toc-link text-neutral-400 hover:text-emerald-400 block" href="#topico-6">6. Phase 4 — Optimize</a></li>
+<li><a class="arckhe-toc-link text-neutral-400 hover:text-emerald-400 block" href="#topico-7">7. RAG project guide</a></li>
+<li><a class="arckhe-toc-link text-neutral-400 hover:text-emerald-400 block" href="#topico-8">8. Verification &amp; testing</a></li>
+</ol>
+</nav>
+</aside>
+</div>
+<footer class="border-t border-dark-600 py-8 mt-8">
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-neutral-500 text-sm">
+<p>Vibe Coding in Practice · Original course <a class="text-sky-400 hover:text-sky-300 font-medium" href="https://linnoff88-dev.github.io/arckhe-vibe-coding" target="_blank">ARCKHÉ AI</a> · 2026</p>
+</div>
+</footer>
+<script>
+    const themeToggle = document.getElementById('theme-toggle');
+    const themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
+    const themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
+    const htmlEl = document.documentElement;
+    if (htmlEl.classList.contains('dark')) { themeToggleLightIcon.classList.remove('hidden'); }
+    else { themeToggleDarkIcon.classList.remove('hidden'); }
+    themeToggle.addEventListener('click', () => {
+      themeToggleDarkIcon.classList.toggle('hidden');
+      themeToggleLightIcon.classList.toggle('hidden');
+      htmlEl.classList.toggle('dark');
+      const isDark = htmlEl.classList.contains('dark');
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+      if (window.ARCKHÉ AI && ARCKHÉ AI.setPref) { ARCKHÉ AI.setPref('theme', isDark ? 'arckhe-dark' : 'claro'); }
+    });
+  </script>
+<script src="../../../assets/learn.js"></script>
+<script>
+    if (window.ARCKHÉ AI && typeof window.ARCKHÉ AI.init === 'function') {
+      window.ARCKHÉ AI.init();
+      if (window.ARCKHÉ AI.registerCheck) {
+        ARCKHÉ AI.registerCheck('modulo-1-2#q1', {
+          answer: 1,
+          explain: {
+            0: 'Não. "Verde" só diz que não houve erro de execução — a resposta ainda pode estar errada.',
+            1: 'Isso. Green ≠ correto: sempre abra o rascunho e compare com os documentos de origem.',
+            2: 'Não. A classificação correta é só um dos passos; ainda é preciso verificar a saída real.'
+          }
+        });
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="es">
+<head>
+<link rel="icon" href="/capa/favicon.ico" type="image/x-icon">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="vibe-coding" name="arckhe-course"/>
+<!-- ANTI-FOUC: script BLOQUEANTE, SEPARADO, PRIMEIRO no <head>
+<link rel="icon" href="/capa/favicon.ico" type="image/x-icon">, antes do Tailwind e do learn.css. -->
+<script>
+  (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'arckhe-dark', font: 'inter', fontScale: 100, lineWidth: 68, leading: 1.7, accent: 'emerald' };
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      var p = clone(DEF);
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
+        } else {
+          var legacy = localStorage.getItem('theme');
+          if (legacy === 'light') p.theme = 'claro';
+          else if (legacy === 'dark') p.theme = 'arckhe-dark';
+        }
+      } catch (e) { p = clone(DEF); }
+
+      var THEMES = {
+        'arckhe-dark': { dark: true,  attr: null,        cs: 'dark'  },
+        'claro':      { dark: false, attr: null,        cs: 'light' },
+        'sepia':      { dark: false, attr: 'sepia',     cs: 'light' },
+        'foco':       { dark: null,  attr: 'foco',      cs: null    },
+        'contraste':  { dark: true,  attr: 'contraste', cs: 'dark'  }
+      };
+      var t = THEMES[p.theme] || THEMES['arckhe-dark'];
+
+      if (t.dark === true) html.classList.add('dark');
+      else if (t.dark === false) html.classList.remove('dark');
+
+      if (t.attr) html.setAttribute('data-theme', t.attr);
+      else html.removeAttribute('data-theme');
+
+      html.style.colorScheme = (t.cs ? t.cs : (html.classList.contains('dark') ? 'dark' : 'light'));
+
+      html.setAttribute('data-font', p.font || 'inter');
+      html.setAttribute('data-accent', p.accent || 'emerald');
+
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--arckhe-font-scale', (scale / 100).toString());
+      s.setProperty('font-size', scale + '%');
+      s.setProperty('--measure', (+p.lineWidth || 68) + 'ch');
+      s.setProperty('--lh-body', (+p.leading || 1.7).toString());
+      var fam = p.font === 'system'
+        ? 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
+        : (p.font === 'leitura'
+          ? '"Atkinson Hyperlegible", "Inter", system-ui, sans-serif'
+          : '"Inter", system-ui, sans-serif');
+      s.setProperty('--font-body', fam);
+
+      var ACC = {
+        emerald: [152, 76, 45], blue: [217, 91, 60], purple: [258, 90, 66],
+        amber: [38, 92, 50], teal: [174, 72, 41], rose: [350, 89, 60]
+      };
+      var a = ACC[p.accent] || ACC.emerald;
+      s.setProperty('--accent-h', a[0] + '');
+      s.setProperty('--accent-s', a[1] + '%');
+      s.setProperty('--accent-l', a[2] + '%');
+      s.setProperty('--accent', 'hsl(' + a[0] + ' ' + a[1] + '% ' + a[2] + '%)');
+    } catch (err) {
+      try { document.documentElement.classList.add('dark'); document.documentElement.style.colorScheme = 'dark'; } catch (e) {}
+    }
+  })();
+  </script>
+<title>Módulo 3.2 · Agentes en producción: programados y webhooks | Vibe Coding</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: '#6C67BD',
+            dark: { 900: '#111827', 800: '#1f2937', 700: '#374151', 600: '#4b5563' }
+          }
+        }
+      }
+    }
+  </script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<!-- Manifesto do curso (OBRIGATORIO, identico em TODA pagina) -->
+<script data-arckhe-manifest="" type="application/json">
+  {
+    "course": "vibe-coding",
+    "tracks": [
+      { "n": "1", "title": "Fundamentos & Primeiro Workflow", "modules": [
+        { "id": "1-1", "title": "Fundamentos & Ambiente", "topics": 6, "href": "curso/trilha1/modulo-1-1.html" },
+        { "id": "1-2", "title": "O Ciclo Completo: Plan, Build, Troubleshoot, Optimize", "topics": 8, "href": "curso/trilha1/modulo-1-2.html" },
+        { "id": "1-3", "title": "De Funciona a Funciona Bem: Enhancement", "topics": 8, "href": "curso/trilha1/modulo-1-3.html" }
+      ]},
+      { "n": "2", "title": "Domínio do Agente de Código", "modules": [
+        { "id": "2-1", "title": "Workflows Agênticos & o Framework WAT", "topics": 9, "href": "curso/trilha2/modulo-2-1.html" },
+        { "id": "2-2", "title": "Estendendo o Agente: MCP & Pesquisa", "topics": 7, "href": "curso/trilha2/modulo-2-2.html" },
+        { "id": "2-3", "title": "Skills, Geração de Artefatos & Tokens", "topics": 9, "href": "curso/trilha2/modulo-2-3.html" }
+      ]},
+      { "n": "3", "title": "Hospedagem & Deploy", "modules": [
+        { "id": "3-1", "title": "Do Local ao Sempre-Ligado: GitHub & Trigger.dev", "topics": 8, "href": "curso/trilha3/modulo-3-1.html" },
+        { "id": "3-2", "title": "Agentes em Produção: Agendados & Webhooks", "topics": 8, "href": "curso/trilha3/modulo-3-2.html" }
+      ]},
+      { "n": "4", "title": "Construindo Frontends & Apps", "modules": [
+        { "id": "4-1", "title": "Modelo Mental & Primeiro App", "topics": 8, "href": "curso/trilha4/modulo-4-1.html" },
+        { "id": "4-2", "title": "Produção Real: Auth, Segurança, Pagamentos & Integração", "topics": 9, "href": "curso/trilha4/modulo-4-2.html" }
+      ]}
+    ]
+  }
+  </script>
+<link href="../../../assets/learn.css" rel="stylesheet"/>
+<style>
+    body { font-family: 'Inter', sans-serif; }
+    .dark body { background-color: #111827; }
+    .topic-explanation { display: none; }
+    .topic-explanation.active { display: block; }
+    [id] { scroll-margin-top: 5rem; }
+    html:not(.dark) svg[role="img"] { filter: saturate(0.82) brightness(0.96); }
+
+    /* Light mode - base */
+    html:not(.dark) body { background-color: #f8fafc; }
+    html:not(.dark) .bg-dark-900 { background-color: #ffffff; }
+    html:not(.dark) .bg-dark-800 { background-color: #f9fafb; }
+    html:not(.dark) .bg-dark-700 { background-color: #f3f4f6; }
+    html:not(.dark) .bg-dark-600 { background-color: #e5e7eb; }
+    html:not(.dark) .text-neutral-100 { color: #111827; }
+    html:not(.dark) .text-neutral-300 { color: #4b5563; }
+    html:not(.dark) .text-neutral-400 { color: #6b7280; }
+    html:not(.dark) .text-neutral-500 { color: #9ca3af; }
+    html:not(.dark) .border-dark-600 { border-color: #d1d5db; }
+    html:not(.dark) .border-dark-700 { border-color: #e5e7eb; }
+
+    /* Light mode - acento (purple) + cores das outras trilhas no nav */
+    html:not(.dark) .text-purple-400 { color: #7c3aed; }
+    html:not(.dark) .bg-purple-500\/20 { background-color: rgba(124, 58, 237, 0.12); }
+    html:not(.dark) .bg-purple-500\/10 { background-color: rgba(124, 58, 237, 0.08); }
+    html:not(.dark) .border-purple-500\/30 { border-color: rgba(124, 58, 237, 0.25); }
+    html:not(.dark) .hover\:bg-purple-500\/30:hover { background-color: rgba(124, 58, 237, 0.18); }
+    html:not(.dark) .hover\:bg-purple-500\/10:hover { background-color: rgba(124, 58, 237, 0.08); }
+    html:not(.dark) .hover\:text-purple-400:hover { color: #7c3aed; }
+    html:not(.dark) .text-purple-300 { color: #6d28d9; }
+    html:not(.dark) .bg-purple-900\/20 { background-color: rgba(124, 58, 237, 0.08); }
+    html:not(.dark) .hover\:text-emerald-400:hover { color: #059669; }
+    html:not(.dark) .hover\:bg-emerald-500\/10:hover { background-color: rgba(5, 150, 105, 0.08); }
+    html:not(.dark) .hover\:text-blue-400:hover { color: #2563eb; }
+    html:not(.dark) .hover\:bg-blue-500\/10:hover { background-color: rgba(37, 99, 235, 0.08); }
+    html:not(.dark) .text-blue-400 { color: #2563eb; }
+    html:not(.dark) .bg-blue-500\/20 { background-color: rgba(37, 99, 235, 0.12); }
+    html:not(.dark) .bg-blue-900\/20 { background-color: rgba(37, 99, 235, 0.08); }
+    html:not(.dark) .border-blue-500\/30 { border-color: rgba(37, 99, 235, 0.25); }
+    html:not(.dark) .hover\:text-amber-400:hover { color: #6C67BD; }
+    html:not(.dark) .hover\:bg-amber-500\/10:hover { background-color: rgba(217, 119, 6, 0.08); }
+    html:not(.dark) .text-emerald-400 { color: #059669; }
+    html:not(.dark) .bg-emerald-900\/20 { background-color: rgba(5, 150, 105, 0.08); }
+    html:not(.dark) .border-emerald-500\/30 { border-color: rgba(5, 150, 105, 0.25); }
+    html:not(.dark) .text-red-400 { color: #dc2626; }
+    html:not(.dark) .bg-red-900\/20 { background-color: rgba(220, 38, 38, 0.07); }
+    html:not(.dark) .border-red-500\/30 { border-color: rgba(220, 38, 38, 0.25); }
+
+    /* Light mode - remove gradientes + cores especiais */
+    html:not(.dark) [class*="bg-gradient-to"] { background-image: none !important; }
+    html:not(.dark) .text-primary { color: #6C67BD; }
+    html:not(.dark) .bg-primary\/10 { background-color: rgba(108, 103, 189, 0.12); }
+    html:not(.dark) .border-primary\/40 { border-color: rgba(108, 103, 189, 0.35); }
+    html:not(.dark) .border-primary\/30 { border-color: rgba(108, 103, 189, 0.35); }
+    html:not(.dark) .text-sky-400 { color: #697B93; }
+    html:not(.dark) .text-yellow-400 { color: #6C67BD; }
+    html:not(.dark) .hover\:text-sky-300:hover { color: #697B93; }
+    html:not(.dark) .hover\:text-yellow-300:hover { color: #6C67BD; }
+    html:not(.dark) .bg-dark-900\/95 { background-color: rgba(255, 255, 255, 0.95); }
+
+    /* Dark mode - bordas suavizadas */
+    .dark .border-dark-600 { border-color: #374151; }
+    .dark .divide-dark-600 > :not([hidden]) ~ :not([hidden]) { border-color: #374151; }
+
+    /* TOC scrollspy active link */
+    .arckhe-toc-link.is-active, [data-arckhe-toc] a.is-active { color: #c084fc; font-weight: 600; }
+    html:not(.dark) [data-arckhe-toc] a.is-active { color: #7c3aed; }
+
+    @keyframes wf-pulse { 0%,100% { opacity:.55 } 50% { opacity:1 } }
+    @media (prefers-reduced-motion: no-preference) {
+      .wf-a { animation: wf-pulse 2.6s ease-in-out infinite; }
+      .wf-a:nth-child(2){animation-delay:.25s} .wf-a:nth-child(3){animation-delay:.5s}
+      .wf-a:nth-child(4){animation-delay:.75s} .wf-a:nth-child(5){animation-delay:1s}
+    }
+  </style>
+<link href="https://linnoff88-dev.github.io/arckhe-vibe-coding/curso/trilha3/modulo-3-2.html" hreflang="pt-BR" rel="alternate"/><link href="https://linnoff88-dev.github.io/arckhe-vibe-coding/en/curso/trilha3/modulo-3-2.html" hreflang="en" rel="alternate"/><link href="https://linnoff88-dev.github.io/arckhe-vibe-coding/es/curso/trilha3/modulo-3-2.html" hreflang="es" rel="alternate"/></head>
+<body class="bg-dark-900 text-neutral-100 min-h-screen"><div class="arckhe-lang" style="position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;gap:2px;padding:4px;border-radius:10px;background:rgba(12,12,16,.82);border:1px solid rgba(226,162,59,.45);font:600 12px/1 Sora,Inter,system-ui,sans-serif;backdrop-filter:blur(8px)" translate="no"><a href="../../../curso/trilha3/modulo-3-2.html" hreflang="pt-BR" style="padding:6px 8px;border-radius:7px;text-decoration:none;color:#e8e6e0">PT</a><a href="../../../en/curso/trilha3/modulo-3-2.html" hreflang="en" style="padding:6px 8px;border-radius:7px;text-decoration:none;color:#e8e6e0">EN</a><a href="modulo-3-2.html" hreflang="es" style="padding:6px 8px;border-radius:7px;text-decoration:none;color:#0a0a14;background:#6C67BD">ES</a></div>
+<a class="skip sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[60] focus:px-4 focus:py-2 focus:bg-purple-600 focus:text-white focus:rounded-lg" href="#conteudo">Saltar al contenido</a>
+<!-- NAVIGATION (T3 ativa) -->
+<nav class="sticky top-0 z-50 bg-dark-900/95 backdrop-blur-sm border-b border-dark-600">
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="flex justify-between items-center h-14">
+<div class="flex items-center space-x-4">
+<a class="flex items-center space-x-2 text-yellow-400 hover:text-yellow-300" href="../../index.html">
+<span class="text-2xl">⚡</span>
+<span class="font-bold text-lg hidden sm:inline">Vibe Coding</span>
+</a>
+<span class="text-neutral-600">|</span>
+<a class="text-sky-400 hover:text-sky-300 text-sm font-medium" href="https://linnoff88-dev.github.io/arckhe-vibe-coding" target="_blank">ARCKHÉ AI</a>
+</div>
+<div class="flex items-center space-x-1 sm:space-x-2">
+<a class="px-3 py-1.5 rounded-lg text-sm font-semibold text-neutral-400 hover:text-emerald-400 hover:bg-emerald-500/10 transition-colors" href="../trilha1/index.html">
+<span class="sm:hidden">T1</span><span class="hidden sm:inline">Fundamentos</span>
+</a>
+<a class="px-3 py-1.5 rounded-lg text-sm font-semibold text-neutral-400 hover:text-blue-400 hover:bg-blue-500/10 transition-colors" href="../trilha2/index.html">
+<span class="sm:hidden">T2</span><span class="hidden sm:inline">Dominio</span>
+</a>
+<a class="px-3 py-1.5 rounded-lg text-sm font-semibold text-purple-400 bg-purple-500/10" href="index.html">
+<span class="sm:hidden">T3</span><span class="hidden sm:inline">Deploy</span>
+</a>
+<a class="px-3 py-1.5 rounded-lg text-sm font-semibold text-neutral-400 hover:text-amber-400 hover:bg-amber-500/10 transition-colors" href="../trilha4/index.html">
+<span class="sm:hidden">T4</span><span class="hidden sm:inline">Apps</span>
+</a>
+<button class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-neutral-300 hover:text-neutral-100 hover:bg-dark-700 transition-colors ml-1" data-arckhe-journey-open="" type="button">
+<span aria-hidden="true">◷</span><span>Mi recorrido</span>
+<span class="arckhe-journey-badge hidden" data-count="0" data-arckhe-journey-badge=""></span>
+</button>
+<button aria-label="Alternar entre tema claro y oscuro" class="p-2 rounded-lg bg-dark-700 hover:bg-dark-600 transition-colors ml-1" id="theme-toggle">
+<svg class="hidden w-5 h-5 text-neutral-300" fill="currentColor" id="theme-toggle-dark-icon" viewbox="0 0 20 20">
+<path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
+</svg>
+<svg class="hidden w-5 h-5 text-neutral-300" fill="currentColor" id="theme-toggle-light-icon" viewbox="0 0 20 20">
+<path clip-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd"></path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+</nav>
+<!-- BREADCRUMB -->
+<nav aria-label="Ruta de navegación" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+<div class="flex items-center space-x-2 text-sm text-neutral-400">
+<a class="hover:text-purple-400" href="../../index.html">Inicio</a>
+<span>/</span>
+<a class="hover:text-purple-400" href="index.html">Ruta 3</a>
+<span>/</span>
+<span class="text-purple-400">Módulo 3.2</span>
+</div>
+</nav>
+<!-- HEADER DO MÓDULO -->
+<header class="bg-gradient-to-br from-purple-900/30 via-dark-800 to-dark-800 py-12 border-b border-dark-600">
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+<span class="inline-block px-3 py-1 bg-purple-500/20 text-purple-400 text-xs font-semibold rounded-full mb-4">MÓDULO 3.2</span>
+<h3 class="text-2xl font-bold mb-4">⚙️ Agentes en producción: programados y webhooks</h3>
+<p class="text-lg text-neutral-400 max-w-3xl">Dos builds reales de principio a fin, con manejo de errores y debug en producción. Construyes un agente de investigación programado (cron → Firecrawl → Google Sheets), resuelves el OAuth refresh token, depuras un fallo que solo aparece en prod, montas un informe por webhook (JSON → .docx → Google Drive), proteges el endpoint con Bearer, conectas el pipeline GitHub → Trigger.dev y dominas el manejo de errores por capas y el ciclo humano de debug.</p>
+<div class="grid grid-cols-4 gap-4 mt-8 max-w-2xl">
+<div class="bg-dark-800/50 rounded-lg p-3 border border-dark-600">
+<div class="text-xl font-bold text-purple-400">8</div>
+<div class="text-xs text-neutral-400">Temas</div>
+</div>
+<div class="bg-dark-800/50 rounded-lg p-3 border border-dark-600">
+<div class="text-xl font-bold text-purple-400">~65</div>
+<div class="text-xs text-neutral-400">Minutos</div>
+</div>
+<div class="bg-dark-800/50 rounded-lg p-3 border border-dark-600">
+<div class="text-xl font-bold text-purple-400">Inter.</div>
+<div class="text-xs text-neutral-400">Nivel</div>
+</div>
+<div class="bg-dark-800/50 rounded-lg p-3 border border-dark-600">
+<div class="text-xl font-bold text-purple-400">Prod</div>
+<div class="text-xs text-neutral-400">Tipo</div>
+</div>
+</div>
+<div aria-label="Progreso del módulo 3.2" aria-valuemax="100" aria-valuemin="0" class="mt-6 max-w-2xl" data-arckhe-meter="modulo:3-2" role="progressbar">
+<div class="flex items-center justify-between mb-1 text-sm">
+<span class="text-neutral-400">Progreso del módulo</span>
+<span class="text-purple-400 font-semibold"><span data-arckhe-meter-pct="">0%</span> · <span data-arckhe-meter-frac="">0 de 8</span></span>
+</div>
+<div class="arckhe-bar h-2 rounded-full bg-dark-700 overflow-hidden"><div class="arckhe-bar__fill h-full bg-purple-500 rounded-full" data-arckhe-meter-fill="" style="width:0%"></div></div>
+</div>
+</div>
+</header>
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:grid lg:grid-cols-[1fr_220px] lg:gap-10">
+<main class="min-w-0" id="conteudo">
+<!-- SVG FUTURISTA: os dois builds em produção -->
+<section class="mb-12">
+<p class="text-neutral-300 mb-4 arckhe-prose leading-relaxed">Este módulo consiste en dos builds completos que se ejecutan en producción. Uno es <strong class="text-purple-400">programado</strong>: el cron se activa, Firecrawl busca, la IA sintetiza y se agrega una fila a Google Sheets. El otro es por <strong class="text-purple-400">evento</strong>: un webhook recibe un payload JSON, genera un <code class="font-mono text-purple-400">.docx</code> y guarda en Google Drive. El diagrama compara los dos caminos.</p>
+<div class="rounded-2xl border border-purple-500/30 bg-dark-900/40 p-3 sm:p-4 overflow-hidden mb-3">
+<svg aria-label="Dos builds en producción: en la ruta programada, el cron activa la tarea que investiga con Firecrawl y escribe una línea en Google Sheets; en la ruta por webhook, un payload JSON activa la tarea que genera un archivo docx y lo guarda en Google Drive" class="w-full h-auto" role="img" viewbox="0 0 1000 280">
+<defs>
+<lineargradient id="m32-grad" x1="0" x2="1" y1="0" y2="1">
+<stop offset="0" stop-color="#c084fc"></stop><stop offset="1" stop-color="#a855f7"></stop>
+</lineargradient>
+<filter height="180%" id="m32-glow" width="180%" x="-40%" y="-40%">
+<fegaussianblur result="b" stddeviation="1.8"></fegaussianblur><femerge><femergenode in="b"></femergenode><femergenode in="SourceGraphic"></femergenode></femerge>
+</filter>
+<pattern height="32" id="m32-grid" patternunits="userSpaceOnUse" width="32">
+<circle cx="1.3" cy="1.3" fill="#a855f7" opacity="0.12" r="1.3"></circle>
+</pattern>
+<marker id="m32-ah" markerheight="9" markerwidth="9" orient="auto" refx="6.5" refy="4.5"><path d="M0,0 L8,4.5 L0,9 L2.4,4.5 Z" fill="#c084fc"></path></marker>
+<marker id="m32-ahc" markerheight="9" markerwidth="9" orient="auto" refx="6.5" refy="4.5"><path d="M0,0 L8,4.5 L0,9 L2.4,4.5 Z" fill="#697B93"></path></marker>
+</defs>
+<rect fill="url(#m32-grid)" height="280" width="1000" x="0" y="0"></rect>
+<!-- Linha 1: AGENDADO -->
+<text fill="#c084fc" font-family="Inter,sans-serif" font-size="12" font-weight="600" x="40" y="40">Build 1 · Programado</text>
+<rect fill="#0e1b26" height="56" rx="11" stroke="#697B93" stroke-width="2" width="150" x="40" y="52"></rect>
+<text fill="#bfe6ff" font-family="Inter,sans-serif" font-size="13" font-weight="600" text-anchor="middle" x="115" y="76">Cron</text>
+<text fill="#9ad6ff" font-family="Inter,sans-serif" font-size="10" text-anchor="middle" x="115" y="94">8h todos los días</text>
+<g fill="none" opacity="0.55" stroke="#697B93" stroke-width="1.8"><path d="M190,80 L266,80" marker-end="url(#m32-ahc)"></path></g>
+<g filter="url(#m32-glow)"><rect fill="#1a1230" height="68" rx="14" stroke="url(#m32-grad)" stroke-width="2.5" width="180" x="266" y="46"></rect></g>
+<text fill="#c084fc" font-family="Inter,sans-serif" font-size="14" font-weight="600" text-anchor="middle" x="356" y="76">Tarea</text>
+<text fill="#d8b9ff" font-family="Inter,sans-serif" font-size="11" text-anchor="middle" x="356" y="96">Firecrawl + síntesis</text>
+<g fill="none" opacity="0.55" stroke="#a855f7" stroke-width="1.8"><path d="M446,80 L552,80" marker-end="url(#m32-ah)"></path></g>
+<rect fill="#1a1230" height="56" rx="11" stroke="#a855f7" stroke-width="2" width="190" x="552" y="52"></rect>
+<text fill="#c084fc" font-family="Inter,sans-serif" font-size="13" font-weight="600" text-anchor="middle" x="647" y="76">Google Sheets</text>
+<text fill="#d8b9ff" font-family="Inter,sans-serif" font-size="10" text-anchor="middle" x="647" y="94">línea añadida al final</text>
+<!-- divisor -->
+<line opacity="0.6" stroke="#374151" stroke-width="1" x1="40" x2="960" y1="148" y2="148"></line>
+<!-- Linha 2: WEBHOOK -->
+<text fill="#c084fc" font-family="Inter,sans-serif" font-size="12" font-weight="600" x="40" y="184">Build 2 · Webhook</text>
+<rect fill="#0e1b26" height="56" rx="11" stroke="#697B93" stroke-width="2" width="150" x="40" y="196"></rect>
+<text fill="#bfe6ff" font-family="Inter,sans-serif" font-size="13" font-weight="600" text-anchor="middle" x="115" y="220">Webhook</text>
+<text fill="#9ad6ff" font-family="Inter,sans-serif" font-size="10" text-anchor="middle" x="115" y="238">payload JSON · Bearer</text>
+<g fill="none" opacity="0.55" stroke="#697B93" stroke-width="1.8"><path d="M190,224 L266,224" marker-end="url(#m32-ahc)"></path></g>
+<g filter="url(#m32-glow)"><rect fill="#1a1230" height="68" rx="14" stroke="url(#m32-grad)" stroke-width="2.5" width="180" x="266" y="190"></rect></g>
+<text fill="#c084fc" font-family="Inter,sans-serif" font-size="14" font-weight="600" text-anchor="middle" x="356" y="220">Tarea</text>
+<text fill="#d8b9ff" font-family="Inter,sans-serif" font-size="11" text-anchor="middle" x="356" y="240">genera .docx</text>
+<g fill="none" opacity="0.55" stroke="#a855f7" stroke-width="1.8"><path d="M446,224 L552,224" marker-end="url(#m32-ah)"></path></g>
+<rect fill="#1a1230" height="56" rx="11" stroke="#a855f7" stroke-width="2" width="190" x="552" y="196"></rect>
+<text fill="#c084fc" font-family="Inter,sans-serif" font-size="13" font-weight="600" text-anchor="middle" x="647" y="220">Google Drive</text>
+<text fill="#d8b9ff" font-family="Inter,sans-serif" font-size="10" text-anchor="middle" x="647" y="238">informe guardado</text>
+<!-- coluna comum: error handling + traces -->
+<rect fill="#1a1230" height="112" rx="14" stroke="#a855f7" stroke-dasharray="5 4" stroke-width="2" width="180" x="788" y="96"></rect>
+<text fill="#c084fc" font-family="Inter,sans-serif" font-size="13" font-weight="600" text-anchor="middle" x="878" y="136">En ambos</text>
+<text fill="#d8b9ff" font-family="Inter,sans-serif" font-size="11" text-anchor="middle" x="878" y="160">try/catch · retries</text>
+<text fill="#d8b9ff" font-family="Inter,sans-serif" font-size="11" text-anchor="middle" x="878" y="178">logs · alertas · traces</text>
+</svg>
+</div>
+<p class="text-xs text-neutral-500">Diagrama ilustrativo — recreación conceptual de los dos builds en producción, no es una captura de pantalla real.</p>
+</section>
+<!-- TÓPICO 1 -->
+<section class="mb-16" data-arckhe-topic="modulo-3-2#topico-1" id="topico-1">
+<div class="flex items-center justify-between gap-4 mb-6 flex-wrap">
+<div class="flex items-center space-x-4">
+<span class="flex items-center justify-center w-12 h-12 rounded-full bg-purple-500/20 text-purple-400 font-bold text-xl">1</span>
+<h2 class="text-2xl font-bold">📅 Masterclass: agente de investigación programado</h2>
+</div>
+<button aria-pressed="false" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-dark-700 border border-dark-600 text-neutral-300 hover:bg-dark-600 transition-colors text-sm" data-arckhe-doubt-toggle="" type="button">
+<span aria-hidden="true">?</span><span>Tengo una duda</span>
+</button>
+</div>
+<h3 class="text-lg font-semibold text-purple-400 mb-2">Qué es</h3>
+<p class="text-neutral-300 mb-6 leading-relaxed arckhe-prose" data-arckhe-block="m3-2-t1-p1">
+          El primer build es un <strong class="text-purple-400">agente de investigación programado</strong>: una tarea de Trigger.dev que se ejecuta sola cada mañana a una hora programada con cron. Investiga un tema fijo con el <strong class="text-purple-400">Firecrawl</strong>, sintetiza los hallazgos con la IA y escribe una línea estructurada en el <strong class="text-purple-400">Google Sheets</strong>. Todo en un único archivo (p. ej., <code class="font-mono text-purple-400">morning-research.ts</code>), con el tema hard-coded en la parte superior: fácil de cambiar y versionar.
+        </p>
+<h3 class="text-lg font-semibold text-purple-400 mb-3">Por qué aprender</h3>
+<h4 class="text-base font-bold mb-4">El flujo de build</h4>
+<div class="space-y-6 mb-6">
+<div class="flex items-start space-x-4">
+<div class="flex-shrink-0 w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center"><span class="text-purple-400 font-bold">1</span></div>
+<div class="flex-1 bg-dark-800 rounded-xl p-5 border border-dark-600">
+<h4 class="font-semibold mb-1">Verificar los requisitos previos</h4>
+<p class="text-neutral-300 text-sm">Repo conectado, cuenta de Trigger.dev, MCP instalado, proyecto inicializado, env vars en la nube y el Firecrawl MCP con la clave en .env.</p>
+</div>
+</div>
+<div class="flex items-start space-x-4">
+<div class="flex-shrink-0 w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center"><span class="text-purple-400 font-bold">2</span></div>
+<div class="flex-1 bg-dark-800 rounded-xl p-5 border border-dark-600">
+<h4 class="font-semibold mb-1">Prompt en Plan Mode</h4>
+<p class="text-neutral-300 text-sm">"Tarea diaria sin supervisión, tema fijo, investigación con Firecrawl, síntesis, escribe una línea en Sheets, sin preguntas durante el proceso, maneja los errores sin bloquearse, registra cada paso."</p>
+</div>
+</div>
+<div class="flex items-start space-x-4">
+<div class="flex-shrink-0 w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center"><span class="text-purple-400 font-bold">3</span></div>
+<div class="flex-1 bg-dark-800 rounded-xl p-5 border border-dark-600">
+<h4 class="font-semibold mb-1">Preparar el Sheet y hacer deploy</h4>
+<p class="text-neutral-300 text-sm">Crea la pestaña <code class="font-mono text-purple-400">Sheet1</code> con encabezado (fecha, tema, resumen, fuentes, estado). Deploy y prueba manual en el dashboard (no se puede esperar al horario programado).</p>
+</div>
+</div>
+</div>
+<h3 class="text-lg font-semibold text-purple-400 mb-3">Conceptos clave</h3>
+<div class="bg-primary/10 rounded-xl border border-primary/30 p-6 mb-6">
+<h3 class="text-lg font-semibold text-primary mb-2 flex items-center"><span class="mr-2">🎯</span> Consejo práctico</h3>
+<p class="text-neutral-300 text-sm">Es posible que la IA no haga preguntas para aclarar y tome decisiones razonables por su cuenta (columnas, tema); revísalas y ajústalas después. Mantén el tema hard-coded al principio del archivo: es muy fácil cambiarlo y queda bajo control de versiones.</p>
+</div>
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-purple-400 font-semibold text-sm mb-1">Sin supervisión</div><p class="text-xs text-neutral-400">Se ejecuta sin nadie.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-purple-400 font-semibold text-sm mb-1">Tema fijo</div><p class="text-xs text-neutral-400">Hard-coded en la parte superior.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-purple-400 font-semibold text-sm mb-1">Archivo único</div><p class="text-xs text-neutral-400">Toda la tarea en un .ts.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-purple-400 font-semibold text-sm mb-1">Prueba manual</div><p class="text-xs text-neutral-400">Se activa en el dashboard.</p></div>
+</div>
+<div class="flex justify-start mt-6">
+<button aria-pressed="false" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-purple-500/20 border border-purple-500/30 text-purple-400 hover:bg-purple-500/30 transition-colors" data-arckhe-read-toggle="" type="button">
+<span aria-hidden="true" class="arckhe-ico-todo">○</span><span aria-hidden="true" class="arckhe-ico-done hidden">●</span>
+<span class="arckhe-label-todo">Marcar como leído</span><span class="arckhe-label-done hidden">Leído</span>
+</button>
+</div>
+</section>
+<!-- TÓPICO 2 -->
+<section class="mb-16" data-arckhe-topic="modulo-3-2#topico-2" id="topico-2">
+<div class="flex items-center justify-between gap-4 mb-6 flex-wrap">
+<div class="flex items-center space-x-4">
+<span class="flex items-center justify-center w-12 h-12 rounded-full bg-purple-500/20 text-purple-400 font-bold text-xl">2</span>
+<h2 class="text-2xl font-bold">🔁 Token de actualización OAuth</h2>
+</div>
+<button aria-pressed="false" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-dark-700 border border-dark-600 text-neutral-300 hover:bg-dark-600 transition-colors text-sm" data-arckhe-doubt-toggle="" type="button">
+<span aria-hidden="true">?</span><span>Tengo una duda</span>
+</button>
+</div>
+<h3 class="text-lg font-semibold text-purple-400 mb-2">Qué es</h3>
+<p class="text-neutral-300 mb-6 leading-relaxed arckhe-prose" data-arckhe-block="m3-2-t2-p1">
+          Para que la tarea escriba en Google Sheets de forma autónoma, necesita un <strong class="text-purple-400">refresh token</strong> OAuth: una credencial de configuración única que renueva el acceso sin iniciar sesión manualmente. En lugar de una service account, el build usa OAuth con client ID, client secret y el refresh token, todos en el <code class="font-mono">.env</code> y en las env vars de la nube.
+        </p>
+<h3 class="text-lg font-semibold text-purple-400 mb-3">Por qué aprender</h3>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+<div class="bg-purple-900/20 rounded-xl border border-purple-500/30 p-6">
+<h4 class="font-bold text-purple-400 mb-4">✓ El camino que funciona</h4>
+<ul class="space-y-3 text-neutral-300 text-sm">
+<li class="flex items-start space-x-2"><span class="text-purple-400">✓</span><span>Obtener el client ID + secret en Google Cloud Console.</span></li>
+<li class="flex items-start space-x-2"><span class="text-purple-400">✓</span><span>Cuando falla el Playground, ejecuta el script de terminal de la IA.</span></li>
+<li class="flex items-start space-x-2"><span class="text-purple-400">✓</span><span>Pegar el refresh token en .env <em>e</em> en las variables de entorno de Trigger.dev.</span></li>
+</ul>
+</div>
+<div class="bg-red-900/20 rounded-xl border border-red-500/30 p-6">
+<h4 class="font-bold text-red-400 mb-4">✗ La trampa del Playground</h4>
+<ul class="space-y-3 text-neutral-300 text-sm">
+<li class="flex items-start space-x-2"><span class="text-red-400">✗</span><span>OAuth Playground puede mostrar "access blocked / request is invalid".</span></li>
+<li class="flex items-start space-x-2"><span class="text-red-400">✗</span><span>No insistas con eso; usa el fallback de script en el terminal.</span></li>
+<li class="flex items-start space-x-2"><span class="text-red-400">✗</span><span>No olvides el refresh token en el entorno de producción.</span></li>
+</ul>
+</div>
+</div>
+<h3 class="text-lg font-semibold text-purple-400 mb-3">Conceptos clave</h3>
+<p class="text-neutral-300 mb-4 arckhe-prose" data-arckhe-block="m3-2-t2-p2">El fallback es elegante: un script en la terminal (que usa client ID + secret de <code class="font-mono">.env</code>) imprime una URL de autorización; la abres, autorizas y el script devuelve el refresh token para pegarlo en el <code class="font-mono">.env</code> y en las env vars. La configuración se hace una sola vez; después, la tarea renueva el acceso por su cuenta en cada ejecución.</p>
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-purple-400 font-semibold text-sm mb-1">Client ID/secret</div><p class="text-xs text-neutral-400">Desde Cloud Console.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-purple-400 font-semibold text-sm mb-1">Refresh token</div><p class="text-xs text-neutral-400">Renueva el acceso.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-purple-400 font-semibold text-sm mb-1">Configuración inicial</div><p class="text-xs text-neutral-400">Hecho una sola vez.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-purple-400 font-semibold text-sm mb-1">Alternativa CLI</div><p class="text-xs text-neutral-400">Cuando falla el Playground.</p></div>
+</div>
+<div class="flex justify-start mt-6">
+<button aria-pressed="false" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-purple-500/20 border border-purple-500/30 text-purple-400 hover:bg-purple-500/30 transition-colors" data-arckhe-read-toggle="" type="button">
+<span aria-hidden="true" class="arckhe-ico-todo">○</span><span aria-hidden="true" class="arckhe-ico-done hidden">●</span>
+<span class="arckhe-label-todo">Marcar como leído</span><span class="arckhe-label-done hidden">Leído</span>
+</button>
+</div>
+</section>
+<!-- TÓPICO 3 -->
+<section class="mb-16" data-arckhe-topic="modulo-3-2#topico-3" id="topico-3">
+<div class="flex items-center justify-between gap-4 mb-6 flex-wrap">
+<div class="flex items-center space-x-4">
+<span class="flex items-center justify-center w-12 h-12 rounded-full bg-purple-500/20 text-purple-400 font-bold text-xl">3</span>
+<h2 class="text-2xl font-bold">🐞 Error que solo aparece en producción</h2>
+</div>
+<button aria-pressed="false" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-dark-700 border border-dark-600 text-neutral-300 hover:bg-dark-600 transition-colors text-sm" data-arckhe-doubt-toggle="" type="button">
+<span aria-hidden="true">?</span><span>Tengo una duda</span>
+</button>
+</div>
+<h3 class="text-lg font-semibold text-purple-400 mb-2">Qué es</h3>
+<p class="text-neutral-300 mb-6 leading-relaxed arckhe-prose" data-arckhe-block="m3-2-t3-p1">
+          Algunos errores solo aparecen con datos reales en producción. En la compilación programada, Firecrawl devolvió <code class="font-mono text-purple-400">success: false</code> y puso los resultados en una propiedad <code class="font-mono text-purple-400">web</code> en vez de <code class="font-mono text-purple-400">data</code> — o <strong class="text-purple-400">shape</strong> de la respuesta fue diferente de lo que el código suponía. La corrección: ajustar el parsing, volver a hacer el deploy y activarlo de nuevo.
+        </p>
+<div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6">
+<div class="flex items-center gap-2 mb-3"><span class="w-3 h-3 rounded-full bg-red-400"></span><span class="w-3 h-3 rounded-full bg-yellow-400"></span><span class="w-3 h-3 rounded-full bg-purple-400"></span><span class="text-xs text-neutral-500 ml-2">La forma inesperada (ejemplo ilustrativo)</span></div>
+<pre class="font-mono text-sm text-neutral-300 overflow-x-auto leading-relaxed"><span class="text-neutral-500">// o código esperava:</span>
+{ "success": true, "data": [ ... ] }
+
+<span class="text-neutral-500">// mas em produção veio:</span>
+{ "success": false, "web": [ ... ] }   <span class="text-red-400">// ← parsing quebra aqui</span></pre>
+</div>
+<h3 class="text-lg font-semibold text-purple-400 mb-3">Por qué aprender</h3>
+<p class="text-neutral-300 mb-4 arckhe-prose" data-arckhe-block="m3-2-t3-p2">Es normal que el modelo cometa errores: puede asumir un formato incorrecto para una respuesta de API. Lo importante es cómo reaccionas: abre el paso que falló, copia el mensaje de error completo, pégalo en la IA para diagnosticar el problema, aplica la corrección del parsing, vuelve a desplegar y ejecútalo otra vez. Y aquí el manejo de errores demostró su valor: aunque Firecrawl falló, la tarea no se bloqueó y aun así escribió una fila parcial en Sheets.</p>
+<div class="bg-primary/10 rounded-xl border border-primary/30 p-6 mb-6">
+<h3 class="text-lg font-semibold text-primary mb-2 flex items-center"><span class="mr-2">🎯</span> Consejo práctico</h3>
+<p class="text-neutral-300 text-sm">Después de hacer deploy, ejecútalo manualmente para probarlo; no esperes al horario programado. Y confirma que la env var exista específicamente en el entorno de <strong>producción</strong>, no solo en el de desarrollo.</p>
+</div>
+<div class="flex justify-start mt-6">
+<button aria-pressed="false" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-purple-500/20 border border-purple-500/30 text-purple-400 hover:bg-purple-500/30 transition-colors" data-arckhe-read-toggle="" type="button">
+<span aria-hidden="true" class="arckhe-ico-todo">○</span><span aria-hidden="true" class="arckhe-ico-done hidden">●</span>
+<span class="arckhe-label-todo">Marcar como leído</span><span class="arckhe-label-done hidden">Leído</span>
+</button>
+</div>
+</section>
+<!-- TÓPICO 4 -->
+<section class="mb-16" data-arckhe-topic="modulo-3-2#topico-4" id="topico-4">
+<div class="flex items-center justify-between gap-4 mb-6 flex-wrap">
+<div class="flex items-center space-x-4">
+<span class="flex items-center justify-center w-12 h-12 rounded-full bg-purple-500/20 text-purple-400 font-bold text-xl">4</span>
+<h2 class="text-2xl font-bold">📄 Masterclass: informe por webhook</h2>
+</div>
+<button aria-pressed="false" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-dark-700 border border-dark-600 text-neutral-300 hover:bg-dark-600 transition-colors text-sm" data-arckhe-doubt-toggle="" type="button">
+<span aria-hidden="true">?</span><span>Tengo una duda</span>
+</button>
+</div>
+<h3 class="text-lg font-semibold text-purple-400 mb-2">Qué es</h3>
+<p class="text-neutral-300 mb-6 leading-relaxed arckhe-prose" data-arckhe-block="m3-2-t4-p1">
+          El segundo build está orientado a eventos: una tarea activada por <strong class="text-purple-400">webhook</strong>. Un formulario web envía un payload JSON (campos como nombre de la empresa, sector, meta, desafío) a la URL del webhook; la tarea genera un informe <code class="font-mono text-purple-400">.docx</code> a partir de estos campos y lo guarda automáticamente en el <strong class="text-purple-400">Google Drive</strong>. La IA completa las secciones del informe (resumen ejecutivo, contexto del sector, desafíos) a partir de pocos campos de entrada.
+        </p>
+<h3 class="text-lg font-semibold text-purple-400 mb-3">Por qué aprender</h3>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+<div class="bg-purple-900/20 rounded-xl border border-purple-500/30 p-6">
+<h4 class="font-bold text-purple-400 mb-4">✓ El flujo de build</h4>
+<ul class="space-y-3 text-neutral-300 text-sm">
+<li class="flex items-start space-x-2"><span class="text-purple-400">✓</span><span>Prompt: webhook recibe JSON, genera .docx, guarda en Drive, sin preguntas, gestiona errores, registra en el log.</span></li>
+<li class="flex items-start space-x-2"><span class="text-purple-400">✓</span><span>ID de carpeta opcional para organizar la salida en Drive.</span></li>
+<li class="flex items-start space-x-2"><span class="text-purple-400">✓</span><span>Probar localmente con un payload de ejemplo antes de activar el formulario.</span></li>
+</ul>
+</div>
+<div class="bg-blue-900/20 rounded-xl border border-blue-500/30 p-6">
+<h4 class="font-bold text-blue-400 mb-4">📊 Conectar un formulario no-code</h4>
+<ul class="space-y-3 text-neutral-300 text-sm">
+<li class="flex items-start space-x-2"><span class="text-blue-400">•</span><span>Un activador de formulario en n8n + un nodo HTTP Request.</span></li>
+<li class="flex items-start space-x-2"><span class="text-blue-400">•</span><span>POST a la URL del webhook (que incluye el ID de la tarea).</span></li>
+<li class="flex items-start space-x-2"><span class="text-blue-400">•</span><span>Cuerpo como JSON con nombre <code class="font-mono">payload</code>.</span></li>
+</ul>
+</div>
+</div>
+<h3 class="text-lg font-semibold text-purple-400 mb-3">Conceptos clave</h3>
+<p class="text-neutral-300 mb-4 arckhe-prose" data-arckhe-block="m3-2-t4-p2">La tarea normaliza las etiquetas del formulario para ajustarlas a la estructura de payload esperada, y la ejecución puede ser totalmente exitosa o parcial. El orden de las pruebas siempre es: <strong>local primero</strong> (servidor de desarrollo + payload de ejemplo), luego con el formulario y solo entonces en producción. Cualquier formulario/sistema que admita webhooks + API sirve; no depende de una herramienta específica.</p>
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-purple-400 font-semibold text-sm mb-1">Payload JSON</div><p class="text-xs text-neutral-400">Campos del formulario.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-purple-400 font-semibold text-sm mb-1">.docx</div><p class="text-xs text-neutral-400">Informe generado.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-purple-400 font-semibold text-sm mb-1">Google Drive</div><p class="text-xs text-neutral-400">El ID de carpeta organiza.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-purple-400 font-semibold text-sm mb-1">Prueba local</div><p class="text-xs text-neutral-400">Antes del formulario.</p></div>
+</div>
+<div class="flex justify-start mt-6">
+<button aria-pressed="false" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-purple-500/20 border border-purple-500/30 text-purple-400 hover:bg-purple-500/30 transition-colors" data-arckhe-read-toggle="" type="button">
+<span aria-hidden="true" class="arckhe-ico-todo">○</span><span aria-hidden="true" class="arckhe-ico-done hidden">●</span>
+<span class="arckhe-label-todo">Marcar como leído</span><span class="arckhe-label-done hidden">Leído</span>
+</button>
+</div>
+</section>
+<!-- TÓPICO 5 -->
+<section class="mb-16" data-arckhe-topic="modulo-3-2#topico-5" id="topico-5">
+<div class="flex items-center justify-between gap-4 mb-6 flex-wrap">
+<div class="flex items-center space-x-4">
+<span class="flex items-center justify-center w-12 h-12 rounded-full bg-purple-500/20 text-purple-400 font-bold text-xl">5</span>
+<h2 class="text-2xl font-bold">🔔 Webhook como «timbre digital»</h2>
+</div>
+<button aria-pressed="false" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-dark-700 border border-dark-600 text-neutral-300 hover:bg-dark-600 transition-colors text-sm" data-arckhe-doubt-toggle="" type="button">
+<span aria-hidden="true">?</span><span>Tengo una duda</span>
+</button>
+</div>
+<h3 class="text-lg font-semibold text-purple-400 mb-2">Qué es</h3>
+<p class="text-neutral-300 mb-6 leading-relaxed arckhe-prose" data-arckhe-block="m3-2-t5-p1">
+          Un <strong class="text-purple-400">webhook</strong> es un "timbre digital": una URL que escucha los datos que llegan y, al recibirlos, activa la tarea y pasa el <strong class="text-purple-400">payload</strong> más adelante. Mientras que el cron se activa por tiempo, el webhook se activa por evento. La URL incluye el ID de la task (p. ej., <code class="font-mono text-purple-400">webhook-report</code>) y se puede compartir e insertar: puede venir de un sitio web, un correo electrónico u otro sistema.
+        </p>
+<h3 class="text-lg font-semibold text-purple-400 mb-3">Por qué aprender</h3>
+<div class="bg-red-900/20 rounded-xl border border-red-500/30 p-6 mb-6">
+<h3 class="text-lg font-semibold text-red-400 mb-3 flex items-center"><span class="mr-2">⚠️</span> Sin autenticación, cualquiera puede ejecutar tu tarea</h3>
+<p class="text-neutral-300 text-sm mb-3 arckhe-prose" data-arckhe-block="m3-2-t5-p2">Una URL abierta es una invitación: cualquier persona que la descubra puede activar tu tarea (y gastar tus tokens). La protección es un header <code class="font-mono text-red-400">Authorization: Bearer &lt;chave&gt;</code> en la solicitud.</p>
+<ul class="space-y-2 text-neutral-300 text-sm">
+<li class="flex items-start space-x-2"><span class="text-red-400">✗</span><span>Deja el webhook sin autenticación.</span></li>
+<li class="flex items-start space-x-2"><span class="text-red-400">✗</span><span>Olvidar el espacio después de <code class="font-mono text-red-400">Bearer </code> antes de la clave.</span></li>
+<li class="flex items-start space-x-2"><span class="text-red-400">✗</span><span>Usar la URL de prueba en lugar de la de producción al final.</span></li>
+</ul>
+</div>
+<h3 class="text-lg font-semibold text-purple-400 mb-3">Conceptos clave</h3>
+<div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6">
+<div class="flex items-center gap-2 mb-3"><span class="w-3 h-3 rounded-full bg-red-400"></span><span class="w-3 h-3 rounded-full bg-yellow-400"></span><span class="w-3 h-3 rounded-full bg-purple-400"></span><span class="text-xs text-neutral-500 ml-2">La solicitud HTTP (ejemplo ilustrativo)</span></div>
+<pre class="font-mono text-sm text-neutral-300 overflow-x-auto leading-relaxed"><span class="text-purple-400">POST</span> https://.../webhook-report
+<span class="text-purple-400">Authorization:</span> Bearer &lt;chave-da-API&gt;
+<span class="text-purple-400">Content-Type:</span> application/json
+
+{ "payload": { "empresa": "...", "setor": "..." } }</pre>
+</div>
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-purple-400 font-semibold text-sm mb-1">URL escucha</div><p class="text-xs text-neutral-400">Activa la tarea.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-purple-400 font-semibold text-sm mb-1">ID de la tarea</div><p class="text-xs text-neutral-400">Ve a la URL.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-purple-400 font-semibold text-sm mb-1">Bearer</div><p class="text-xs text-neutral-400">Protege el endpoint.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-purple-400 font-semibold text-sm mb-1">Compartible</div><p class="text-xs text-neutral-400">Sitio, correo electrónico, sistema.</p></div>
+</div>
+<div class="flex justify-start mt-6">
+<button aria-pressed="false" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-purple-500/20 border border-purple-500/30 text-purple-400 hover:bg-purple-500/30 transition-colors" data-arckhe-read-toggle="" type="button">
+<span aria-hidden="true" class="arckhe-ico-todo">○</span><span aria-hidden="true" class="arckhe-ico-done hidden">●</span>
+<span class="arckhe-label-todo">Marcar como leído</span><span class="arckhe-label-done hidden">Leído</span>
+</button>
+</div>
+</section>
+<!-- TÓPICO 6 -->
+<section class="mb-16" data-arckhe-topic="modulo-3-2#topico-6" id="topico-6">
+<div class="flex items-center justify-between gap-4 mb-6 flex-wrap">
+<div class="flex items-center space-x-4">
+<span class="flex items-center justify-center w-12 h-12 rounded-full bg-purple-500/20 text-purple-400 font-bold text-xl">6</span>
+<h2 class="text-2xl font-bold">🔗 Pipeline GitHub → Trigger.dev</h2>
+</div>
+<button aria-pressed="false" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-dark-700 border border-dark-600 text-neutral-300 hover:bg-dark-600 transition-colors text-sm" data-arckhe-doubt-toggle="" type="button">
+<span aria-hidden="true">?</span><span>Tengo una duda</span>
+</button>
+</div>
+<h3 class="text-lg font-semibold text-purple-400 mb-2">Qué es</h3>
+<p class="text-neutral-300 mb-6 leading-relaxed arckhe-prose" data-arckhe-block="m3-2-t6-p1">
+          O <strong class="text-purple-400">pipeline GitHub → Trigger.dev</strong> cierra el ciclo de iteración: cuando cambias algo en el editor y haces push a GitHub, GitHub hace el <strong class="text-purple-400">deploy automático</strong> en Trigger.dev. Los archivos más recientes siempre están disponibles, sin deploy manual. Es el «commit → push → deploy» funcionando solo.
+        </p>
+<h3 class="text-lg font-semibold text-purple-400 mb-3">Por qué aprender</h3>
+<h4 class="text-base font-bold mb-4">Conectar GitHub con Trigger.dev</h4>
+<div class="space-y-6 mb-6">
+<div class="flex items-start space-x-4">
+<div class="flex-shrink-0 w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center"><span class="text-purple-400 font-bold">1</span></div>
+<div class="flex-1 bg-dark-800 rounded-xl p-5 border border-dark-600">
+<h4 class="font-semibold mb-1">Pedirle a la IA el flujo de auto-push</h4>
+<p class="text-neutral-300 text-sm">Pídele a la IA que configure el flujo: iterar en el editor lo envía a GitHub, que hace el deploy en Trigger.dev. Aprueba los comandos bash.</p>
+</div>
+</div>
+<div class="flex items-start space-x-4">
+<div class="flex-shrink-0 w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center"><span class="text-purple-400 font-bold">2</span></div>
+<div class="flex-1 bg-dark-800 rounded-xl p-5 border border-dark-600">
+<h4 class="font-semibold mb-1">Agregar el Repository Secret</h4>
+<p class="text-neutral-300 text-sm">En GitHub, en Settings &gt; Secrets and Variables &gt; Actions, crea <code class="font-mono text-purple-400">TRIGGER_ACCESS_TOKEN</code> con el valor de la clave secreta de Trigger.dev.</p>
+</div>
+</div>
+<div class="flex items-start space-x-4">
+<div class="flex-shrink-0 w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center"><span class="text-purple-400 font-bold">3</span></div>
+<div class="flex-1 bg-dark-800 rounded-xl p-5 border border-dark-600">
+<h4 class="font-semibold mb-1">Iterar y confirmar en el dashboard</h4>
+<p class="text-neutral-300 text-sm">A partir de ahí, cada push activa GitHub Actions, que hace el deploy. Confirma en el dashboard de Trigger.dev que la versión más reciente esté activa.</p>
+</div>
+</div>
+</div>
+<h3 class="text-lg font-semibold text-purple-400 mb-3">Conceptos clave</h3>
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-purple-400 font-semibold text-sm mb-1">commit → push</div><p class="text-xs text-neutral-400">Tú iteras en el editor.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-purple-400 font-semibold text-sm mb-1">GitHub Actions</div><p class="text-xs text-neutral-400">Activa el deploy.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-purple-400 font-semibold text-sm mb-1">Repository Secret</div><p class="text-xs text-neutral-400">TRIGGER_ACCESS_TOKEN.</p></div>
+<div class="bg-dark-800 rounded-lg p-4 border border-dark-600"><div class="text-purple-400 font-semibold text-sm mb-1">Siempre en línea</div><p class="text-xs text-neutral-400">Última versión desplegada.</p></div>
+</div>
+<div class="bg-primary/10 rounded-xl border border-primary/30 p-6 mb-6">
+<h3 class="text-lg font-semibold text-primary mb-2 flex items-center"><span class="mr-2">🎯</span> Consejo práctico</h3>
+<p class="text-neutral-300 text-sm">Con el pipeline en marcha, el ciclo de debug en producción se vuelve fluido: corriges en el editor, haces push y producción se actualiza sola, sin repetir la implementación manual en cada iteración.</p>
+</div>
+<div class="flex justify-start mt-6">
+<button aria-pressed="false" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-purple-500/20 border border-purple-500/30 text-purple-400 hover:bg-purple-500/30 transition-colors" data-arckhe-read-toggle="" type="button">
+<span aria-hidden="true" class="arckhe-ico-todo">○</span><span aria-hidden="true" class="arckhe-ico-done hidden">●</span>
+<span class="arckhe-label-todo">Marcar como leído</span><span class="arckhe-label-done hidden">Leído</span>
+</button>
+</div>
+</section>
+<!-- TÓPICO 7 -->
+<section class="mb-16" data-arckhe-topic="modulo-3-2#topico-7" id="topico-7">
+<div class="flex items-center justify-between gap-4 mb-6 flex-wrap">
+<div class="flex items-center space-x-4">
+<span class="flex items-center justify-center w-12 h-12 rounded-full bg-purple-500/20 text-purple-400 font-bold text-xl">7</span>
+<h2 class="text-2xl font-bold">🛡️ Manejo de errores por capas</h2>
+</div>
+<button aria-pressed="false" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-dark-700 border border-dark-600 text-neutral-300 hover:bg-dark-600 transition-colors text-sm" data-arckhe-doubt-toggle="" type="button">
+<span aria-hidden="true">?</span><span>Tengo una duda</span>
+</button>
+</div>
+<h3 class="text-lg font-semibold text-purple-400 mb-2">Qué es</h3>
+<p class="text-neutral-300 mb-6 leading-relaxed arckhe-prose" data-arckhe-block="m3-2-t7-p1">
+          Sin un agente que se autocure en producción, el <strong class="text-purple-400">manejo robusto de errores</strong> es lo que cierra la brecha agentic. El enfoque se organiza en capas: <strong class="text-purple-400">registro significativo</strong> en cada paso (visibilidad), <strong class="text-purple-400">try/catch</strong> alrededor de cada llamada externa, <strong class="text-purple-400">reintentos</strong> configurables con backoff y <strong class="text-purple-400">alertas</strong> de error. Trigger.dev ofrece visibilidad y reintentos, pero solo puede volver a intentar lo que reconoce como error.
+        </p>
+<h3 class="text-lg font-semibold text-purple-400 mb-3">Por qué aprender</h3>
+<div class="space-y-6 mb-6">
+<div class="flex items-start space-x-4">
+<div class="flex-shrink-0 w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center"><span class="text-purple-400 font-bold">1</span></div>
+<div class="flex-1 bg-dark-800 rounded-xl p-5 border border-dark-600">
+<h4 class="font-semibold mb-1">Capa 1 — Logging</h4>
+<p class="text-neutral-300 text-sm">Registro claro en cada paso significativo: «Firecrawl devolvió 429 en la fuente 3», no «task failed». Los registros vagos son inútiles.</p>
+</div>
+</div>
+<div class="flex items-start space-x-4">
+<div class="flex-shrink-0 w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center"><span class="text-purple-400 font-bold">2</span></div>
+<div class="flex-1 bg-dark-800 rounded-xl p-5 border border-dark-600">
+<h4 class="font-semibold mb-1">Capa 2 — try/catch</h4>
+<p class="text-neutral-300 text-sm">Envuelve cada llamada a una API externa en try/catch, registra el error con contexto, continúa cuando sea posible y lanza una excepción solo ante fallas críticas.</p>
+</div>
+</div>
+<div class="flex items-start space-x-4">
+<div class="flex-shrink-0 w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center"><span class="text-purple-400 font-bold">3</span></div>
+<div class="flex-1 bg-dark-800 rounded-xl p-5 border border-dark-600">
+<h4 class="font-semibold mb-1">Retries + alertas</h4>
+<p class="text-neutral-300 text-sm">Configura retries (por ejemplo, hasta 3 con backoff exponencial a partir de 30s) y alertas (Project Settings &gt; Alerts) por correo electrónico/Slack/webhook.</p>
+</div>
+</div>
+</div>
+<h3 class="text-lg font-semibold text-purple-400 mb-3">Conceptos clave</h3>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+<div class="bg-purple-900/20 rounded-xl border border-purple-500/30 p-6">
+<h4 class="font-bold text-purple-400 mb-4">✓ Buenas prácticas</h4>
+<ul class="space-y-3 text-neutral-300 text-sm">
+<li class="flex items-start space-x-2"><span class="text-purple-400">✓</span><span>Registrar contexto específico (código de estado, cuál fuente).</span></li>
+<li class="flex items-start space-x-2"><span class="text-purple-400">✓</span><span>Configurar alertas para enterarte de la falla antes que el usuario.</span></li>
+<li class="flex items-start space-x-2"><span class="text-purple-400">✓</span><span>Envolver las llamadas externas en el nivel adecuado.</span></li>
+</ul>
+</div>
+<div class="bg-red-900/20 rounded-xl border border-red-500/30 p-6">
+<h4 class="font-bold text-red-400 mb-4">✗ Errores que debes evitar</h4>
+<ul class="space-y-3 text-neutral-300 text-sm">
+<li class="flex items-start space-x-2"><span class="text-red-400">✗</span><span>Registros genéricos del tipo «task failed».</span></li>
+<li class="flex items-start space-x-2"><span class="text-red-400">✗</span><span>Creer que los retries corrigen errores de lógica (solo sirven para fallos transitorios).</span></li>
+<li class="flex items-start space-x-2"><span class="text-red-400">✗</span><span>Hacer deploy sin configurar ninguna alerta de fallos.</span></li>
+</ul>
+</div>
+</div>
+<div class="flex justify-start mt-6">
+<button aria-pressed="false" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-purple-500/20 border border-purple-500/30 text-purple-400 hover:bg-purple-500/30 transition-colors" data-arckhe-read-toggle="" type="button">
+<span aria-hidden="true" class="arckhe-ico-todo">○</span><span aria-hidden="true" class="arckhe-ico-done hidden">●</span>
+<span class="arckhe-label-todo">Marcar como leído</span><span class="arckhe-label-done hidden">Leído</span>
+</button>
+</div>
+</section>
+<!-- TÓPICO 8 -->
+<section class="mb-16" data-arckhe-topic="modulo-3-2#topico-8" id="topico-8">
+<div class="flex items-center justify-between gap-4 mb-6 flex-wrap">
+<div class="flex items-center space-x-4">
+<span class="flex items-center justify-center w-12 h-12 rounded-full bg-purple-500/20 text-purple-400 font-bold text-xl">8</span>
+<h2 class="text-2xl font-bold">🔄 El ciclo humano de depuración</h2>
+</div>
+<button aria-pressed="false" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-dark-700 border border-dark-600 text-neutral-300 hover:bg-dark-600 transition-colors text-sm" data-arckhe-doubt-toggle="" type="button">
+<span aria-hidden="true">?</span><span>Tengo una duda</span>
+</button>
+</div>
+<h3 class="text-lg font-semibold text-purple-400 mb-2">Qué es</h3>
+<p class="text-neutral-300 mb-6 leading-relaxed arckhe-prose" data-arckhe-block="m3-2-t8-p1">
+          En producción, la IA todavía depura, pero ya no automáticamente. El <strong class="text-purple-400">bucle humano de depuración</strong> es el ciclo en el que tú haces de puente: abrir el trace rojo en el dashboard, copiar el error, pegarlo en la IA ("aquí está el trace que falló, ¿qué está mal y cómo lo arreglo?"), dejar que lo diagnostique, aplicar la corrección y volver a hacer el deploy. El trace + la IA permiten un diagnóstico rápido; un humano solo tiene que llevarle el error.
+        </p>
+<h3 class="text-lg font-semibold text-purple-400 mb-3">Por qué aprender</h3>
+<div class="bg-gradient-to-br from-purple-900/30 to-dark-800 rounded-xl border border-purple-500/30 p-6 mb-6">
+<h3 class="text-lg font-semibold text-purple-400 mb-3 flex items-center"><span class="mr-2">🔁</span> El ciclo de cuatro pasos</h3>
+<ul class="space-y-2 text-neutral-300 text-sm">
+<li class="flex items-start space-x-2"><span class="text-purple-400 mt-1">1.</span><span><strong>Abrir</strong> el trace rojo (la ejecución que falló) en el dashboard.</span></li>
+<li class="flex items-start space-x-2"><span class="text-purple-400 mt-1">2.</span><span><strong>Copiar</strong> el mensaje de error completo del paso que falló.</span></li>
+<li class="flex items-start space-x-2"><span class="text-purple-400 mt-1">3.</span><span><strong>Pegar</strong> en la IA y deja que identifique la causa y la solución.</span></li>
+<li class="flex items-start space-x-2"><span class="text-purple-400 mt-1">4.</span><span><strong>Volver a desplegar</strong> y volver a ejecutarlo hasta que pase.</span></li>
+</ul>
+</div>
+<h3 class="text-lg font-semibold text-purple-400 mb-3">Conceptos clave</h3>
+<p class="text-neutral-300 mb-4 arckhe-prose" data-arckhe-block="m3-2-t8-p2">El cambio de mentalidad consiste en dejar de ser el disparador y configurar disparadores que se ejecuten mientras te alejas. El prompting y la lectura de traces se vuelven más fáciles con la práctica: el segundo build siempre es más rápido que el primero. Y asegúrate de que toda tarea desplegada tenga alertas de fallos, para que te enteres del problema antes que el usuario.</p>
+<!-- Checagem leve -->
+<div class="arckhe-check mt-8 bg-dark-800 border border-dark-600 rounded-xl p-6" data-arckhe-check="modulo-3-2#q1">
+<p class="arckhe-check__q font-medium mb-4">Autocuración (opcional): una tarea en producción falla de forma intermitente porque la API externa a veces responde con timeout. ¿Qué recurso es el más indicado?</p>
+<div class="arckhe-check-options arckhe-check__options space-y-2">
+<button class="arckhe-check__option block w-full text-left px-4 py-2 rounded-lg bg-dark-700 border border-dark-600 hover:bg-dark-600 transition-colors text-sm" data-arckhe-check-option="0" type="button">Retries con backoff: la falla es transitoria, no un bug de lógica.</button>
+<button class="arckhe-check__option block w-full text-left px-4 py-2 rounded-lg bg-dark-700 border border-dark-600 hover:bg-dark-600 transition-colors text-sm" data-arckhe-check-option="1" type="button">Reescribir toda la lógica de la tarea desde cero.</button>
+<button class="arckhe-check__option block w-full text-left px-4 py-2 rounded-lg bg-dark-700 border border-dark-600 hover:bg-dark-600 transition-colors text-sm" data-arckhe-check-option="2" type="button">Quitar el try/catch para que el error aparezca más rápido.</button>
+</div>
+<div aria-live="polite" class="mt-4 text-sm" data-arckhe-check-feedback="" role="status"></div>
+</div>
+<div class="flex justify-start mt-8">
+<button aria-pressed="false" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-purple-500/20 border border-purple-500/30 text-purple-400 hover:bg-purple-500/30 transition-colors" data-arckhe-read-toggle="" type="button">
+<span aria-hidden="true" class="arckhe-ico-todo">○</span><span aria-hidden="true" class="arckhe-ico-done hidden">●</span>
+<span class="arckhe-label-todo">Marcar como leído</span><span class="arckhe-label-done hidden">Leído</span>
+</button>
+</div>
+</section>
+<!-- RESUMO -->
+<section class="mb-8">
+<div class="bg-gradient-to-br from-purple-900/40 via-dark-800 to-dark-800 rounded-xl border border-purple-500/30 p-8">
+<h2 class="text-2xl font-bold mb-6 flex items-center"><span class="mr-3">📌</span> Resumen del módulo</h2>
+<div class="space-y-4 mb-8">
+<div class="flex items-start space-x-3"><span class="text-purple-400 mt-1">✓</span><div><strong class="text-neutral-100">Agente programado</strong><span class="text-neutral-400"> — cron → Firecrawl → síntesis → fila en Google Sheets, sin supervisión.</span></div></div>
+<div class="flex items-start space-x-3"><span class="text-purple-400 mt-1">✓</span><div><strong class="text-neutral-100">OAuth refresh token + depuración en producción</strong><span class="text-neutral-400"> — configuración única (alternativa vía terminal); formato de respuesta inesperado.</span></div></div>
+<div class="flex items-start space-x-3"><span class="text-purple-400 mt-1">✓</span><div><strong class="text-neutral-100">Informe por webhook</strong><span class="text-neutral-400"> — payload JSON → .docx → Google Drive; timbre digital + Bearer.</span></div></div>
+<div class="flex items-start space-x-3"><span class="text-purple-400 mt-1">✓</span><div><strong class="text-neutral-100">Pipeline GitHub → Trigger.dev</strong><span class="text-neutral-400"> — push activa el deploy automático; la última versión siempre está publicada.</span></div></div>
+<div class="flex items-start space-x-3"><span class="text-purple-400 mt-1">✓</span><div><strong class="text-neutral-100">Manejo de errores + ciclo de depuración</strong><span class="text-neutral-400"> — log, try/catch, retries, alertas; trace → IA → corrige → redeploy.</span></div></div>
+</div>
+<div class="bg-dark-800/50 rounded-lg p-4 mb-8">
+<h3 class="font-semibold text-purple-400 mb-2">Próxima Ruta:</h3>
+<p class="text-neutral-300">Ruta 4 — Creación de frontends y apps: darle apariencia de producto a la automatización.</p>
+</div>
+<div class="flex flex-col sm:flex-row gap-4">
+<a class="flex-1 text-center px-6 py-3 bg-dark-700 text-neutral-300 rounded-lg font-semibold hover:bg-dark-600 transition-colors" href="modulo-3-1.html">← Módulo anterior</a>
+<a class="flex-1 text-center px-6 py-3 bg-amber-600 text-white rounded-lg font-semibold hover:bg-amber-500 transition-colors" href="../trilha4/index.html">Ruta 4: Frontends y apps →</a>
+</div>
+</div>
+</section>
+</main>
+<!-- TOC sticky + scrollspy -->
+<aside class="hidden lg:block">
+<nav aria-label="Índice de la página" class="sticky top-24 self-start" data-arckhe-toc="">
+<p class="text-sm text-neutral-400 mb-3">Sección <span data-arckhe-section-counter=""><span class="arckhe-toc-pos">1</span> de <span class="arckhe-toc-total">8</span></span></p>
+<ol class="space-y-1.5 text-sm">
+<li><a class="arckhe-toc-link text-neutral-400 hover:text-purple-400 block" href="#topico-1">1. Agente programado</a></li>
+<li><a class="arckhe-toc-link text-neutral-400 hover:text-purple-400 block" href="#topico-2">2. OAuth refresh token</a></li>
+<li><a class="arckhe-toc-link text-neutral-400 hover:text-purple-400 block" href="#topico-3">3. Depuración en producción</a></li>
+<li><a class="arckhe-toc-link text-neutral-400 hover:text-purple-400 block" href="#topico-4">4. Informe por webhook</a></li>
+<li><a class="arckhe-toc-link text-neutral-400 hover:text-purple-400 block" href="#topico-5">5. Webhook &amp; Bearer</a></li>
+<li><a class="arckhe-toc-link text-neutral-400 hover:text-purple-400 block" href="#topico-6">6. Pipeline GitHub → Trigger</a></li>
+<li><a class="arckhe-toc-link text-neutral-400 hover:text-purple-400 block" href="#topico-7">7. Manejo de errores por capas</a></li>
+<li><a class="arckhe-toc-link text-neutral-400 hover:text-purple-400 block" href="#topico-8">8. Bucle humano de depuración</a></li>
+</ol>
+</nav>
+</aside>
+</div>
+<footer class="border-t border-dark-600 py-8 mt-8">
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-neutral-500 text-sm">
+<p>Vibe Coding en la práctica · Curso original <a class="text-sky-400 hover:text-sky-300 font-medium" href="https://linnoff88-dev.github.io/arckhe-vibe-coding" target="_blank">ARCKHÉ AI</a> · 2026</p>
+</div>
+</footer>
+<script>
+    const themeToggle = document.getElementById('theme-toggle');
+    const themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
+    const themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
+    const htmlEl = document.documentElement;
+    if (htmlEl.classList.contains('dark')) { themeToggleLightIcon.classList.remove('hidden'); }
+    else { themeToggleDarkIcon.classList.remove('hidden'); }
+    themeToggle.addEventListener('click', () => {
+      themeToggleDarkIcon.classList.toggle('hidden');
+      themeToggleLightIcon.classList.toggle('hidden');
+      htmlEl.classList.toggle('dark');
+      const isDark = htmlEl.classList.contains('dark');
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+      if (window.ARCKHÉ AI && ARCKHÉ AI.setPref) { ARCKHÉ AI.setPref('theme', isDark ? 'arckhe-dark' : 'claro'); }
+    });
+  </script>
+<script src="../../../assets/learn.js"></script>
+<script>
+    if (window.ARCKHÉ AI && typeof window.ARCKHÉ AI.init === 'function') {
+      window.ARCKHÉ AI.init();
+      if (window.ARCKHÉ AI.registerCheck) {
+        ARCKHÉ AI.registerCheck('modulo-3-2#q1', {
+          answer: 0,
+          explain: {
+            0: 'Isso. Timeouts intermitentes são falhas transitórias — retries com backoff resolvem sem tocar na lógica.',
+            1: 'Exagero. O problema não é a lógica; reescrever tudo não trata uma falha de rede temporária.',
+            2: 'Não. Remover o try/catch deixa a tarefa crashar; o tratamento de erro é justamente o que mantém ela de pé.'
+          }
+        });
+      }
+    }
+  </script>
+</body>
+</html>
