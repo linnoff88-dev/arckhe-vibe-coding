@@ -1,26 +1,27 @@
-[![arckhe-vibe-coding — ARCKHÉ AI](capa/capa.png)](https://linnoff88-dev.github.io/arckhe-vibe-coding/)
-
 # arckhe-vibe-coding — ARCKHÉ AI
 
-Conteúdo do ecossistema **ARCKHÉ AI** publicado neste repositório.
+[![arckhe-vibe-coding](capa/capa.png)](https://linnoff88-dev.github.io/arckhe-vibe-coding/)
 
-**URL:** https://linnoff88-dev.github.io/arckhe-vibe-coding/
+**Conteúdo completo:** [https://linnoff88-dev.github.io/arckhe-vibe-coding/](https://linnoff88-dev.github.io/arckhe-vibe-coding/)
 
-## Estrutura
+## O que há neste repositório
 
-| Pasta | Conteúdo |
-|---|---|
-| `assets/` | Conteúdo publicado |
-| `curso/` | Conteúdo publicado |
-| `en/` | Conteúdo publicado |
-| `es/` | Conteúdo publicado |
-| `i18n/` | Conteúdo publicado |
+- `PLANO-DE-CONTEUDO.md`
+- `assets`
+- `curso`
+- `en`
+- `es`
+- `i18n`
+- `index.html`
 
-## Navegação
+## Na mesma família (N14)
 
-- [Página publicada](https://linnoff88-dev.github.io/arckhe-vibe-coding/)
-- [Repositório](https://github.com/linnoff88-dev/arckhe-vibe-coding)
+Outros projetos do núcleo **N14** — Claude Code / Codex (ferramentas e cursos):
+
+- [claude-code-2-na-pratica](https://linnoff88-dev.github.io/arckhe-claude-code-2-na-pratica/guia/)
+- [claude-gestor-agentes](https://linnoff88-dev.github.io/arckhe-claude-gestor-agentes/guia/)
+- [medidor-de-limite](https://linnoff88-dev.github.io/arckhe-medidor-de-limite/guia/)
 
 ---
 
-ARCKHÉ AI · [linnoff88-dev/arckhe-vibe-coding](https://github.com/linnoff88-dev/arckhe-vibe-coding)
+ARCKHÉ AI · [arckhe-vibe-coding](https://github.com/linnoff88-dev/arckhe-vibe-coding)
